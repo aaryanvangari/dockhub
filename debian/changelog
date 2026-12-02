@@ -1,3 +1,9 @@
+dockhub (2.3.1-1) unstable; urgency=medium
+
+  * Refresh button now re-establishes lost SSH connections
+  
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Wed, 2 Dec 2026 20:10:00 +0530
+
 dockhub (2.3.0-1) unstable; urgency=medium
 
   * Added SSH connection type
@@ -5,7 +11,7 @@ dockhub (2.3.0-1) unstable; urgency=medium
   * Settings entry to select timer to fetch stats defaulted to 2 mins
   * UI performance improvements by optimizing UI elements
   
- -- Aaryan Vangari <aaryanvangari@gmail.com>  Mon, 19 Nov 2026 03:20:00 +0530
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Thu, 19 Nov 2026 03:20:00 +0530
 
 dockhub (2.2.0-1) unstable; urgency=medium
 
@@ -13,14 +19,14 @@ dockhub (2.2.0-1) unstable; urgency=medium
   * Settings entry to select multiple layouts for servers list
   * More apt icons for entities
   
- -- Aaryan Vangari <aaryanvangari@gmail.com>  Mon, 12 Nov 2026 20:20:00 +0530
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Thu, 12 Nov 2026 20:20:00 +0530
 
 dockhub (2.1.0-1) unstable; urgency=medium
 
   * Compact layout in server dashboard
   * Settings entry to enable compact layout for containers
   
- -- Aaryan Vangari <aaryanvangari@gmail.com>  Mon, 11 Nov 2026 11:20:00 +0530
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Wed, 11 Nov 2026 11:20:00 +0530
 
 dockhub (2.0.0-1) unstable; urgency=medium
 
@@ -29,10 +35,10 @@ dockhub (2.0.0-1) unstable; urgency=medium
   * Separate logs page
   * Improved network performance
 
- -- Aaryan Vangari <aaryanvangari@gmail.com>  Mon, 10 Nov 2026 08:35:00 +0530
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Tue, 10 Nov 2026 08:35:00 +0530
 
 dockhub (1.0.0-1) unstable; urgency=medium
 
   * Initial Debian package release.
 
- -- Aaryan Vangari <aaryanvangari@gmail.com>  Mon, 3 Nov 2026 20:00:00 +0530
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Tue, 3 Nov 2026 20:00:00 +0530
