@@ -6,6 +6,7 @@ DockHub is a KDE Plasma 6 plasmoid for managing
 multiple Docker servers.
 
 It supports:
+
 - Remote Docker API connections.
 - Local Docker Unix socket connections.
 - Container management.
@@ -28,6 +29,7 @@ Do not introduce Python dependencies.
 Read ARCHITECTURE.md before making architectural changes.
 
 The application consists of:
+
 - C++ backend components.
 - QML frontend components.
 - Plasma configuration components.
@@ -73,11 +75,13 @@ Do not invent a new build system.
 ## Testing Requirements
 
 After modifying C++ code:
+
 - Build the project.
 - Check compilation errors.
 - Check relevant runtime behaviour.
 
 After modifying QML:
+
 - Check QML syntax.
 - Verify component loading.
 - Check configuration behaviour.

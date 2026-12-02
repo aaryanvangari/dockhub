@@ -167,6 +167,28 @@ Item {
         }
     }
 
+    function reconnectTunnel(serverId) {
+        if (!page.sshTunnelManager)
+            return;
+
+        // Find the server configuration for this serverId.
+        const server = page.servers.find(function (s) {
+            return s.serverId === serverId;
+        });
+
+        if (!server || server.connectionType !== "ssh")
+            return;
+
+        console.log("[DockHub SSH] Re-establishing tunnel for", serverId);
+
+        page.updateSshServer(serverId, {
+            connectionReady: false,
+            connectionError: "Re-establishing SSH tunnel..."
+        });
+
+        page.sshTunnelManager.startTunnel(server.serverId, server.sshHost, server.sshPort, server.sshUser, server.sshIdentityFile, server.sshSocketPath);
+    }
+
     function updateSshServer(serverId, values) {
         const updated = page.servers.slice();
     
@@ -322,8 +344,12 @@ Item {
             const server = servers[i];
             const serverIndex = i;
             // SSH servers must have an established tunnel before API requests.
-            if (!server.connectionReady || !server.url)
+            // If the tunnel is disconnected, try to re-establish it.
+            if (!server.connectionReady || !server.url) {
+                if (server.connectionType === "ssh")
+                    page.reconnectTunnel(server.serverId);
                 continue;
+            }
 
             DockerApi.info(server, function (result) {
                 if (result.success && result.data) {
@@ -511,6 +537,13 @@ Item {
         if (!page.selectedServer ||
             page.selectedResource === "" ||
             page.selectedResource === "Logs") {
+            return;
+        }
+
+        // If the SSH tunnel is disconnected, re-establish it before proceeding.
+        if (page.selectedServer.connectionType === "ssh" && !page.selectedServer.connectionReady) {
+            page.errorText = "Re-establishing SSH tunnel...";
+            page.reconnectTunnel(page.selectedServer.serverId);
             return;
         }
 
@@ -1044,6 +1077,13 @@ Item {
     function refreshContainers(forceResourceRefresh, refreshStats, refreshSummary) {
         if (!selectedServer)
             return;
+
+        // If the SSH tunnel is disconnected, re-establish it before proceeding.
+        if (selectedServer.connectionType === "ssh" && !selectedServer.connectionReady) {
+            page.errorText = "Re-establishing SSH tunnel...";
+            page.reconnectTunnel(selectedServer.serverId);
+            return;
+        }
 
         const shouldRefreshStats = refreshStats !== false;
         const shouldRefreshSummary = refreshSummary !== false;
