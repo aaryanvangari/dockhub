@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import "../DockerApi.js" as DockerApi
+import "../shared" as Shared
 
 ColumnLayout {
     id: logsPage
@@ -21,6 +22,9 @@ ColumnLayout {
     property string activeLogStreamId: ""
     property string pendingLogText: ""
     property int streamGeneration: 0
+    property int defaultLogTextSize: 12
+    property int logTextSliderValue: logsPage.configuration
+                 ? logsPage.configuration.logSize : 1;
 
     Layout.fillWidth: true
     Layout.fillHeight: true
@@ -160,6 +164,29 @@ ColumnLayout {
         wrapMode: Text.Wrap
     }
 
+    // Logs text size slider
+    RowLayout {
+        PlasmaComponents.Label {
+            Layout.fillWidth: true
+            text: Shared.Strings.textSize
+        }
+        PlasmaComponents.Label {
+            Layout.fillWidth: true
+            text: "a"
+        }
+        PlasmaComponents.Slider {
+            id: slider
+            from: 0
+            to: 3
+            value: logsPage.logTextSliderValue
+            stepSize: 1
+        }
+        PlasmaComponents.Label {
+            Layout.fillWidth: true
+            text: "A"
+        }
+    }
+
     Rectangle {
         id: logPanel
 
@@ -204,15 +231,14 @@ ColumnLayout {
                 font.family: "monospace"
 
                 font.pixelSize: {
-                    const size = logsPage.configuration
-                                 ? logsPage.configuration.logSize : 1;
-
+                    const size = slider.value;
+                    
                     switch (size) {
                     case 0: return 10;
                     case 1: return 12;
                     case 2: return 14;
                     case 3: return 16;
-                    default: return 12;
+                    default: return logsPage.defaultLogTextSize;
                     }
                 }
 

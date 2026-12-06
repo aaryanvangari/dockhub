@@ -146,6 +146,7 @@ QtObject {
     readonly property string of: i18n("of")
     readonly property string page: i18n("Page")
     readonly property string more: i18n("More")
+    readonly property string textSize: i18n("Text Size")
 
     function valueLabel(label, value) {
         return label + ": " + String(value);
