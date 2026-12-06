@@ -11,7 +11,7 @@
         "Icon": "dockio-icon",
         "Id": "com.opensquares.dockhub",
         "License": "GPL-3.0+",
-        "Name": "Dockhub",
+        "Name": "DockHub",
         "Version": "1.0.0",
         "Website": "https://github.com/aaryanvangari/dockhub",
         "Depends": [],
