@@ -18,6 +18,8 @@ Kirigami.ScrollablePage {
     property int cfg_updateIntervalDefault: 30
     property int cfg_serverOverviewRefreshInterval: 45
     property int cfg_serverOverviewRefreshIntervalDefault: 45
+    property int cfg_tooltipRefreshInterval: 10
+    property int cfg_tooltipRefreshIntervalDefault: 10
     property int cfg_usageInterval: 5
     property int cfg_usageIntervalDefault: 5
     property int cfg_serverEntryColumns: 2

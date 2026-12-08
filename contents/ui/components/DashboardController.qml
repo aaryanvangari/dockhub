@@ -64,6 +64,10 @@ Item {
     property string logsContainerId: ""
     property string logsContainerName: ""
 
+    // Tooltip data: array of { name, running, stopped, paused, restarting, failed }
+    property var tooltipData: []
+    property bool tooltipDataLoaded: false
+    property int tooltipGeneration: 0
 
     function loadServers() {
         // Stop tunnels belonging to the previous configuration.
@@ -159,6 +163,7 @@ Item {
             // HTTP and socket servers can be refreshed immediately.
             // SSH servers will be refreshed when their tunnels are ready.
             page.refreshDashboard();
+            page.refreshTooltipData();
     
         } catch (e) {
             page.servers = [];
@@ -334,6 +339,125 @@ Item {
                 success: false,
                 error: Shared.Strings.resourceError(resource)
             });
+        }
+    }
+
+    // SSH servers that have no tunnel yet are left out of this pass. They join
+    // the next one when their tunnel becomes ready.
+    function refreshTooltipData() {
+        const targets = [];
+
+        for (let i = 0; i < page.servers.length; ++i) {
+            const server = page.servers[i];
+
+            if (!server.connectionReady || !server.url)
+                continue;
+
+            targets.push(server);
+        }
+
+        if (targets.length === 0) {
+            page.tooltipData = [];
+            page.tooltipDataLoaded = false;
+            return;
+        }
+
+        // Only the newest batch may publish results; stale callbacks are dropped.
+        page.tooltipGeneration = page.tooltipGeneration + 1;
+        const generation = page.tooltipGeneration;
+
+        const result = new Array(targets.length);
+        let pending = targets.length;
+
+        for (let i = 0; i < targets.length; ++i) {
+            const server = targets[i];
+            const serverIndex = i;
+
+            result[i] = {
+                name: server.name,
+                running: 0,
+                stopped: 0,
+                paused: 0,
+                restarting: 0,
+                failed: 0,
+                online: false
+            };
+
+            // Always attempt the containers request — don't gate on server.online
+            // because online is set asynchronously by info callbacks.
+            // If the request fails, we mark the server as offline.
+            DockerApi.containers(server, true, function (containerResult) {
+                if (generation !== page.tooltipGeneration)
+                    return;
+
+                // The HTTP transport returns a JS array, while the Unix bridge
+                // can expose the JSON body as text (or a Qt list variant).
+                // Normalize both forms before checking the container list.
+                let containers = containerResult.data;
+                if (typeof containers === "string") {
+                    try {
+                        containers = JSON.parse(containers);
+                    } catch (error) {
+                        containers = null;
+                    }
+                }
+
+                if (containerResult.success && containers !== null && containers !== undefined &&
+                    typeof containers.length === "number") {
+                    let running = 0, stopped = 0, paused = 0, restarting = 0, failed = 0;
+
+                    for (let j = 0; j < containers.length; ++j) {
+                        const c = containers[j];
+                        const state = c.State || "";
+
+                        if (state === "running")
+                            ++running;
+                        else if (state === "paused")
+                            ++paused;
+                        else if (state === "restarting")
+                            ++restarting;
+                        else if (state === "exited" || state === "created" || state === "dead") {
+                            const exitCode = (c.Status || "").indexOf("exited") >= 0 ? parseInt(String(c.Status).match(/exited with code (\d+)/)?.[1] || "0") : 0;
+                            if (exitCode !== 0)
+                                ++failed;
+                            else
+                                ++stopped;
+                        } else {
+                            ++stopped;
+                        }
+                    }
+
+                    result[serverIndex] = {
+                        name: server.name,
+                        running: running,
+                        stopped: stopped,
+                        paused: paused,
+                        restarting: restarting,
+                        failed: failed,
+                        online: true
+                    };
+                } else {
+                    console.log("[DockHub Tooltip] " + server.name + " containers unavailable: " +
+                                (containerResult.error || (containerResult.success
+                                    ? "unexpected response body (" + typeof containerResult.data + ")"
+                                    : "request failed")));
+
+                    result[serverIndex] = {
+                        name: server.name,
+                        running: 0,
+                        stopped: 0,
+                        paused: 0,
+                        restarting: 0,
+                        failed: 0,
+                        online: false
+                    };
+                }
+
+                if (--pending === 0) {
+                    page.tooltipData = result.slice();
+                    page.tooltipDataLoaded = true;
+                }
+            }, unixSocketBridge);
         }
     }
 
@@ -1431,6 +1555,14 @@ Item {
         onTriggered: page.refreshDashboard()
     }
 
+    // Refresh container counts independently from the less frequent server overview.
+    Timer {
+        interval: Math.max(1, page.configuration.tooltipRefreshInterval || 10) * 1000
+        running: true
+        repeat: true
+        onTriggered: page.refreshTooltipData()
+    }
+
     Timer {
         id: searchMetadataTimer
         interval: 300
@@ -1549,6 +1681,7 @@ Item {
     
             // Now the server behaves like a normal HTTP Docker endpoint.
             page.refreshDashboard();
+            page.refreshTooltipData();
     
             if (page.selectedServer &&
                 page.selectedServer.serverId === serverId) {

@@ -9,6 +9,7 @@ Kirigami.ScrollablePage {
 
     property alias cfg_updateInterval: updateIntervalSpin.value
     property alias cfg_serverOverviewRefreshInterval: serverOverviewRefreshSpin.value
+    property alias cfg_tooltipRefreshInterval: tooltipRefreshSpin.value
     property alias cfg_usageInterval: usageIntervalSpin.value
     property alias cfg_showServerImages: serverImagesCheck.checked
     property alias cfg_showServerVolumes: serverVolumesCheck.checked
@@ -20,6 +21,7 @@ Kirigami.ScrollablePage {
 
     property int cfg_updateIntervalDefault: 30
     property int cfg_serverOverviewRefreshIntervalDefault: 45
+    property int cfg_tooltipRefreshIntervalDefault: 10
     property int cfg_usageIntervalDefault: 5
     property bool cfg_showServerImagesDefault: false
     property bool cfg_showServerVolumesDefault: false
@@ -34,6 +36,8 @@ Kirigami.ScrollablePage {
     readonly property string generalLabel: i18n("General")
     readonly property string refreshDashboardEveryLabel: i18n("Refresh dashboard every")
     readonly property string refreshServerOverviewEveryLabel: i18n("Refresh server overview every")
+    readonly property string tooltipSectionLabel: i18n("Tooltip")
+    readonly property string refreshTooltipEveryLabel: i18n("Refresh tooltip stats every")
     readonly property string refreshUsageEveryLabel: i18n("Refresh usage every")
     readonly property string secondsSuffix: i18n(" seconds")
     readonly property string serverLabel: i18n("Server")
@@ -194,6 +198,27 @@ Kirigami.ScrollablePage {
                 font: Kirigami.Theme.smallFont
                 wrapMode: Text.WordWrap
                 opacity: 0.75
+            }
+
+            Kirigami.Separator {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: page.tooltipSectionLabel
+            }
+
+            QQC2.SpinBox {
+                id: tooltipRefreshSpin
+                Kirigami.FormData.label: page.refreshTooltipEveryLabel
+                from: 1
+                to: 3600
+                editable: true
+
+                textFromValue: function(value) {
+                    return value + page.secondsSuffix;
+                }
+
+                valueFromText: function(text) {
+                    return parseInt(text);
+                }
             }
 
             Kirigami.Separator {

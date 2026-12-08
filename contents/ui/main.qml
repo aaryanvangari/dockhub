@@ -17,6 +17,14 @@ PlasmoidItem {
     property alias sharedUnixSocketBridge: unixSocketBridge
     property alias sharedSshTunnelManager: sshTunnelManager
 
+    // Tooltip data exposed from DashboardController
+    property var tooltipData: page.tooltipData
+    property bool tooltipDataLoaded: page.tooltipDataLoaded
+    toolTipItem: Components.Tooltip {
+        tooltipData: root.tooltipData
+        dataLoaded: root.tooltipDataLoaded
+    }
+
     UnixSocketBridge {
         id: unixSocketBridge
     }
@@ -44,6 +52,15 @@ PlasmoidItem {
     KQuickControlsAddons.Clipboard {
         id: clipboard
     }
+
+    // DashboardController lives at root level so tooltip data is available in compact mode.
+    Components.DashboardController {
+        id: page
+        configuration: Plasmoid.configuration
+        unixSocketBridge: root.sharedUnixSocketBridge
+        sshTunnelManager: root.sharedSshTunnelManager
+    }
+
     compactRepresentation: PlasmaComponents.ToolButton {
         icon.name: IconNames.app
         display: QQC2.AbstractButton.IconOnly
@@ -58,12 +75,7 @@ PlasmoidItem {
         Layout.preferredHeight: 760
         implicitWidth: 460
         implicitHeight: 760
-        Components.DashboardController {
-            id: page
-            configuration: Plasmoid.configuration
-            unixSocketBridge: root.sharedUnixSocketBridge
-            sshTunnelManager: root.sharedSshTunnelManager
-        }
+
         RowLayout {
             id: topBar
             anchors.left: parent.left

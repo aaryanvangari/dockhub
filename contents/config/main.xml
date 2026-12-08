@@ -12,6 +12,9 @@
   <entry name="serverOverviewRefreshInterval" type="Int">
     <default>45</default>
   </entry>
+  <entry name="tooltipRefreshInterval" type="Int">
+    <default>10</default>
+  </entry>
   <entry name="usageInterval" type="Int">
     <default>5</default>
   </entry>
