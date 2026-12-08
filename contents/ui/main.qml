@@ -29,6 +29,7 @@ PlasmoidItem {
     toolTipItem: Components.Tooltip {
         tooltipData: root.tooltipData
         dataLoaded: root.tooltipDataLoaded
+        hasServers: page.servers.length > 0
     }
 
     UnixSocketBridge {

@@ -14,6 +14,7 @@ QtObject {
     readonly property string refresh: i18n("Refresh")
     readonly property string settings: i18n("Settings")
     readonly property string noEnabledServersConfiguredOpenSettingsToAddOne: i18n("No enabled servers configured. Open Settings to add one.")
+    readonly property string noServersConfigured: i18n("No servers configured")
     readonly property string name: i18n("Name")
     readonly property string forExampleProduction: i18n("For example, Production")
     readonly property string hostUrl: i18n("Host URL")

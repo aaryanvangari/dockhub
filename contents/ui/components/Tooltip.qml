@@ -9,6 +9,7 @@ Item {
 
     property var tooltipData: []
     property bool dataLoaded: false
+    property bool hasServers: false
     property bool alternatingRows: true
     readonly property real padding: Kirigami.Units.smallSpacing
 
@@ -122,8 +123,12 @@ Item {
 
         PlasmaComponents.Label {
             Layout.fillWidth: true
-            visible: !root.dataLoaded || root.tooltipData.length === 0
-            text: root.dataLoaded ? "No server statistics available" : "Loading server statistics…"
+            visible: !root.hasServers || !root.dataLoaded || root.tooltipData.length === 0
+            text: !root.hasServers
+                ? Shared.Strings.noServersConfigured
+                : root.dataLoaded
+                    ? "No server statistics available"
+                    : "Loading server statistics…"
             color: Kirigami.Theme.disabledTextColor
         }
     }
