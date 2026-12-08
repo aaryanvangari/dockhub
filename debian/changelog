@@ -1,3 +1,12 @@
+dockhub (2.4.0-1) unstable; urgency=medium
+
+  * Configurable log size in logs page using slider
+  * Added tooltips
+  * Added 3 Badges configurable through settings
+  * Fixed a bug which doesn't connect to servers at first install
+  
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Tue, 8 Dec 2026 10:05:00 +0530
+
 dockhub (2.3.1-1) unstable; urgency=medium
 
   * Refresh button now re-establishes lost SSH connections
