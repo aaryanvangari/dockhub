@@ -1626,10 +1626,11 @@ Item {
         target: page.configuration
 
         function onServersChanged() {
-            page.selectedServer = null;
-            page.selectedResource = "";
-            page.expandedId = "";
-            page.loadServers();
+            configurationReloadTimer.restart();
+        }
+
+        function onConnectionTypeChanged() {
+            configurationReloadTimer.restart();
         }
 
         function onShowServerImagesChanged() {
@@ -1638,6 +1639,22 @@ Item {
 
         function onShowServerVolumesChanged() {
             page.refreshDashboard();
+        }
+    }
+
+    // Server details and connection types are separate KConfig properties.
+    // Plasma may apply them in either order, so reload after both property
+    // change notifications have been processed.
+    Timer {
+        id: configurationReloadTimer
+        interval: 0
+        repeat: false
+
+        onTriggered: {
+            page.selectedServer = null;
+            page.selectedResource = "";
+            page.expandedId = "";
+            page.loadServers();
         }
     }
 
