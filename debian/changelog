@@ -1,3 +1,11 @@
+dockhub (2.5.0-1) unstable; urgency=medium
+
+  * Added interactive container shell access for Unix socket, SSH, and plain HTTP connections.
+  * Added configurable terminal commands, with Konsole as the default.
+  * Added terminal command examples to General settings.
+  
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Tue, 9 Dec 2026 01:20:00 +0530
+
 dockhub (2.4.0-1) unstable; urgency=medium
 
   * Configurable log size in logs page using slider
