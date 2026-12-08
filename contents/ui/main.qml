@@ -20,6 +20,12 @@ PlasmoidItem {
     // Tooltip data exposed from DashboardController
     property var tooltipData: page.tooltipData
     property bool tooltipDataLoaded: page.tooltipDataLoaded
+    readonly property var compactBadgeStatuses: [
+        Plasmoid.configuration.compactBadgeStat1Enabled ? (Plasmoid.configuration.compactBadgeStat1 || "running") : null,
+        Plasmoid.configuration.compactBadgeStat2Enabled ? (Plasmoid.configuration.compactBadgeStat2 || "stopped") : null,
+        Plasmoid.configuration.compactBadgeStat3Enabled ? (Plasmoid.configuration.compactBadgeStat3 || "all") : null
+    ].filter(function(status) { return status !== null; })
+
     toolTipItem: Components.Tooltip {
         tooltipData: root.tooltipData
         dataLoaded: root.tooltipDataLoaded
@@ -61,10 +67,14 @@ PlasmoidItem {
         sshTunnelManager: root.sharedSshTunnelManager
     }
 
-    compactRepresentation: PlasmaComponents.ToolButton {
-        icon.name: IconNames.app
-        display: QQC2.AbstractButton.IconOnly
-        onClicked: root.expanded = !root.expanded
+    compactRepresentation: Components.Compact {
+        statuses: root.compactBadgeStatuses
+        stats: root.tooltipData
+        statsLoaded: root.tooltipDataLoaded
+        badgeEnabled: Plasmoid.configuration.showCompactBadge
+        badgeFontSize: Number(Plasmoid.configuration.compactBadgeFontSize || 9)
+        iconName: IconNames.app
+        onActivated: root.expanded = !root.expanded
     }
 
     fullRepresentation: Item {

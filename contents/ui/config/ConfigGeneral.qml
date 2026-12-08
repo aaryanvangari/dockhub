@@ -10,6 +10,14 @@ Kirigami.ScrollablePage {
     property alias cfg_updateInterval: updateIntervalSpin.value
     property alias cfg_serverOverviewRefreshInterval: serverOverviewRefreshSpin.value
     property alias cfg_tooltipRefreshInterval: tooltipRefreshSpin.value
+    property alias cfg_compactBadgeFontSize: badgeFontSizeSpin.value
+    property alias cfg_showCompactBadge: compactBadgeCheck.checked
+    property alias cfg_compactBadgeStat1: badgeStat1Combo.currentValue
+    property alias cfg_compactBadgeStat1Enabled: badgeStat1Check.checked
+    property alias cfg_compactBadgeStat2: badgeStat2Combo.currentValue
+    property alias cfg_compactBadgeStat2Enabled: badgeStat2Check.checked
+    property alias cfg_compactBadgeStat3: badgeStat3Combo.currentValue
+    property alias cfg_compactBadgeStat3Enabled: badgeStat3Check.checked
     property alias cfg_usageInterval: usageIntervalSpin.value
     property alias cfg_showServerImages: serverImagesCheck.checked
     property alias cfg_showServerVolumes: serverVolumesCheck.checked
@@ -22,6 +30,14 @@ Kirigami.ScrollablePage {
     property int cfg_updateIntervalDefault: 30
     property int cfg_serverOverviewRefreshIntervalDefault: 45
     property int cfg_tooltipRefreshIntervalDefault: 10
+    property int cfg_compactBadgeFontSizeDefault: 9
+    property bool cfg_showCompactBadgeDefault: true
+    property string cfg_compactBadgeStat1Default: "running"
+    property bool cfg_compactBadgeStat1EnabledDefault: true
+    property string cfg_compactBadgeStat2Default: "stopped"
+    property bool cfg_compactBadgeStat2EnabledDefault: true
+    property string cfg_compactBadgeStat3Default: "all"
+    property bool cfg_compactBadgeStat3EnabledDefault: true
     property int cfg_usageIntervalDefault: 5
     property bool cfg_showServerImagesDefault: false
     property bool cfg_showServerVolumesDefault: false
@@ -38,6 +54,20 @@ Kirigami.ScrollablePage {
     readonly property string refreshServerOverviewEveryLabel: i18n("Refresh server overview every")
     readonly property string tooltipSectionLabel: i18n("Tooltip")
     readonly property string refreshTooltipEveryLabel: i18n("Refresh tooltip stats every")
+    readonly property string badgesSectionLabel: i18n("Badges")
+    readonly property string compactBadgeEnabledLabel: i18n("Enable compact badges")
+    readonly property string compactBadgeFontSizeLabel: i18n("Badge font size")
+    readonly property string badgeStat1EnabledLabel: i18n("Show badge 1")
+    readonly property string badgeStat2EnabledLabel: i18n("Show badge 2")
+    readonly property string badgeStat3EnabledLabel: i18n("Show badge 3")
+    readonly property var badgeStatOptions: [
+        { label: i18n("Running"), value: "running" },
+        { label: i18n("Stopped"), value: "stopped" },
+        { label: i18n("Paused"), value: "paused" },
+        { label: i18n("Restarting"), value: "restarting" },
+        { label: i18n("Failed"), value: "failed" },
+        { label: i18n("All"), value: "all" }
+    ]
     readonly property string refreshUsageEveryLabel: i18n("Refresh usage every")
     readonly property string secondsSuffix: i18n(" seconds")
     readonly property string serverLabel: i18n("Server")
@@ -218,6 +248,87 @@ Kirigami.ScrollablePage {
 
                 valueFromText: function(text) {
                     return parseInt(text);
+                }
+            }
+
+            Kirigami.Separator {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: page.badgesSectionLabel
+            }
+
+            RowLayout {
+                Kirigami.FormData.label: " "
+                spacing: Kirigami.Units.smallSpacing
+
+                QQC2.CheckBox {
+                    id: compactBadgeCheck
+                    text: page.compactBadgeEnabledLabel
+                }
+            }
+
+            QQC2.SpinBox {
+                id: badgeFontSizeSpin
+                Kirigami.FormData.label: page.compactBadgeFontSizeLabel
+                visible: compactBadgeCheck.checked
+                from: 6
+                to: 12
+                editable: true
+            }
+
+            RowLayout {
+                Kirigami.FormData.label: " "
+                visible: compactBadgeCheck.checked
+                spacing: Kirigami.Units.smallSpacing
+
+                QQC2.CheckBox {
+                    id: badgeStat1Check
+                    text: page.badgeStat1EnabledLabel
+                }
+                QQC2.ComboBox {
+                    id: badgeStat1Combo
+                    Layout.fillWidth: true
+                    enabled: badgeStat1Check.checked
+                    model: page.badgeStatOptions
+                    textRole: "label"
+                    valueRole: "value"
+                }
+            }
+
+            RowLayout {
+                Kirigami.FormData.label: " "
+                visible: compactBadgeCheck.checked
+                spacing: Kirigami.Units.smallSpacing
+
+                QQC2.CheckBox {
+                    id: badgeStat2Check
+                    text: page.badgeStat2EnabledLabel
+                }
+                QQC2.ComboBox {
+                    id: badgeStat2Combo
+                    Layout.fillWidth: true
+                    enabled: badgeStat2Check.checked
+                    model: page.badgeStatOptions
+                    textRole: "label"
+                    valueRole: "value"
+                }
+            }
+
+            RowLayout {
+                Kirigami.FormData.label: " "
+                visible: compactBadgeCheck.checked
+                spacing: Kirigami.Units.smallSpacing
+
+                QQC2.CheckBox {
+                    id: badgeStat3Check
+                    text: page.badgeStat3EnabledLabel
+                }
+                QQC2.ComboBox {
+                    id: badgeStat3Combo
+                    Layout.fillWidth: true
+                    enabled: badgeStat3Check.checked
+                    model: page.badgeStatOptions
+                    textRole: "label"
+                    valueRole: "value"
                 }
             }
 

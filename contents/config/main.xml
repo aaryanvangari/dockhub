@@ -15,6 +15,30 @@
   <entry name="tooltipRefreshInterval" type="Int">
     <default>10</default>
   </entry>
+  <entry name="showCompactBadge" type="Bool">
+    <default>true</default>
+  </entry>
+  <entry name="compactBadgeFontSize" type="Int">
+    <default>9</default>
+  </entry>
+  <entry name="compactBadgeStat1" type="String">
+    <default>running</default>
+  </entry>
+  <entry name="compactBadgeStat1Enabled" type="Bool">
+    <default>true</default>
+  </entry>
+  <entry name="compactBadgeStat2" type="String">
+    <default>stopped</default>
+  </entry>
+  <entry name="compactBadgeStat2Enabled" type="Bool">
+    <default>true</default>
+  </entry>
+  <entry name="compactBadgeStat3" type="String">
+    <default>all</default>
+  </entry>
+  <entry name="compactBadgeStat3Enabled" type="Bool">
+    <default>true</default>
+  </entry>
   <entry name="usageInterval" type="Int">
     <default>5</default>
   </entry>

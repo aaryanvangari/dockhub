@@ -20,6 +20,22 @@ Kirigami.ScrollablePage {
     property int cfg_serverOverviewRefreshIntervalDefault: 45
     property int cfg_tooltipRefreshInterval: 10
     property int cfg_tooltipRefreshIntervalDefault: 10
+    property int cfg_compactBadgeFontSize: 9
+    property int cfg_compactBadgeFontSizeDefault: 9
+    property bool cfg_showCompactBadge: true
+    property bool cfg_showCompactBadgeDefault: true
+    property string cfg_compactBadgeStat1: "running"
+    property string cfg_compactBadgeStat1Default: "running"
+    property bool cfg_compactBadgeStat1Enabled: true
+    property bool cfg_compactBadgeStat1EnabledDefault: true
+    property string cfg_compactBadgeStat2: "stopped"
+    property string cfg_compactBadgeStat2Default: "stopped"
+    property bool cfg_compactBadgeStat2Enabled: true
+    property bool cfg_compactBadgeStat2EnabledDefault: true
+    property string cfg_compactBadgeStat3: "all"
+    property string cfg_compactBadgeStat3Default: "all"
+    property bool cfg_compactBadgeStat3Enabled: true
+    property bool cfg_compactBadgeStat3EnabledDefault: true
     property int cfg_usageInterval: 5
     property int cfg_usageIntervalDefault: 5
     property int cfg_serverEntryColumns: 2
