@@ -10,8 +10,14 @@ import org.kde.kirigami as Kirigami
 QQC2.Frame {
     id: delegateRoot
     property var clipboard
+    property var shellLauncher
     required property var modelData
     property var controller
+    readonly property bool shellSupported: {
+        const server = controller.selectedServer;
+        return server && (server.connectionType === "socket" || server.connectionType === "ssh" ||
+                          (server.connectionType === "http" && String(server.url || "").toLowerCase().startsWith("http://")));
+    }
     width: ListView.view ? ListView.view.width : parent.width
     padding: 8
     background: Rectangle {
@@ -50,6 +56,15 @@ QQC2.Frame {
                         color: ContainerData.isRunning(modelData) ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
                         font.bold: true
                         elide: Text.ElideRight
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: ContainerData.isRunning(modelData) && delegateRoot.shellSupported
+                        text: Shared.Strings.shell
+                        display: QQC2.AbstractButton.TextBesideIcon
+                        icon.name: IconNames.shell
+                        QQC2.ToolTip.text: Shared.Strings.shell
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: shellLauncher.open(String(modelData.Id || ""), controller.selectedServer, controller.configuration.terminalProgram || "konsole")
                     }
                     PlasmaComponents.ToolButton {
                         visible: ContainerData.isRunning(modelData)
@@ -264,6 +279,15 @@ QQC2.Frame {
                             QQC2.ToolTip.text: modelData.State + " - " + ContainerData.field(modelData.Status)
                             QQC2.ToolTip.visible: controller.configuration.compactLayout && containsMouse
                         }
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: ContainerData.isRunning(modelData) && delegateRoot.shellSupported
+                        text: Shared.Strings.shell
+                        display: QQC2.AbstractButton.IconOnly
+                        icon.name: IconNames.shell
+                        QQC2.ToolTip.text: Shared.Strings.shell
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: shellLauncher.open(String(modelData.Id || ""), controller.selectedServer, controller.configuration.terminalProgram || "konsole")
                     }
                     PlasmaComponents.ToolButton {
                         visible: ContainerData.isRunning(modelData)

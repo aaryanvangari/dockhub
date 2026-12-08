@@ -8,6 +8,7 @@ Kirigami.ScrollablePage {
     id: page
 
     property alias cfg_updateInterval: updateIntervalSpin.value
+    property alias cfg_terminalProgram: terminalProgramField.text
     property alias cfg_serverOverviewRefreshInterval: serverOverviewRefreshSpin.value
     property alias cfg_tooltipRefreshInterval: tooltipRefreshSpin.value
     property alias cfg_compactBadgeFontSize: badgeFontSizeSpin.value
@@ -28,6 +29,7 @@ Kirigami.ScrollablePage {
     property alias cfg_largeServerStatsInterval: largeServerStatsIntervalSpin.value
 
     property int cfg_updateIntervalDefault: 30
+    property string cfg_terminalProgramDefault: "konsole"
     property int cfg_serverOverviewRefreshIntervalDefault: 45
     property int cfg_tooltipRefreshIntervalDefault: 10
     property int cfg_compactBadgeFontSizeDefault: 9
@@ -51,6 +53,10 @@ Kirigami.ScrollablePage {
 
     readonly property string generalLabel: i18n("General")
     readonly property string refreshDashboardEveryLabel: i18n("Refresh dashboard every")
+    readonly property string terminalProgramLabel: i18n("Terminal command")
+    readonly property string terminalProgramHelp: i18n("Enter the terminal executable and any launch arguments. DockHub appends -e and the shell command; the terminal must support -e.")
+    readonly property string testedTerminalExamplesLabel: i18n("Tested examples")
+    readonly property string testedTerminalExamples: "konsole\nxterm\n/snap/bin/ghostty --gtk-single-instance=true\n/usr/bin/flatpak run --branch=master --arch=x86_64 --command=kwi org.kde.kwi"
     readonly property string refreshServerOverviewEveryLabel: i18n("Refresh server overview every")
     readonly property string tooltipSectionLabel: i18n("Tooltip")
     readonly property string refreshTooltipEveryLabel: i18n("Refresh tooltip stats every")
@@ -117,6 +123,35 @@ Kirigami.ScrollablePage {
                 valueFromText: function(text) {
                     return parseInt(text);
                 }
+            }
+
+            QQC2.TextField {
+                id: terminalProgramField
+                Kirigami.FormData.label: page.terminalProgramLabel
+                placeholderText: "konsole"
+            }
+
+            QQC2.Label {
+                text: page.terminalProgramHelp
+                font: Kirigami.Theme.smallFont
+                wrapMode: Text.WordWrap
+                opacity: 0.75
+                Layout.fillWidth: true
+            }
+
+            QQC2.Label {
+                text: page.testedTerminalExamplesLabel
+                font.bold: true
+                Layout.fillWidth: true
+            }
+
+            QQC2.Label {
+                text: page.testedTerminalExamples
+                font.family: "monospace"
+                font.pixelSize: Kirigami.Theme.smallFont.pixelSize
+                wrapMode: Text.WordWrap
+                opacity: 0.75
+                Layout.fillWidth: true
             }
 
             QQC2.SpinBox {

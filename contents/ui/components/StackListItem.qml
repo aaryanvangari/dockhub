@@ -10,6 +10,7 @@ Item {
     required property var modelData
     property var controller
     property var clipboard
+    property var shellLauncher
     readonly property bool expanded: controller.expandedStackName === modelData.name
     width: ListView.view ? ListView.view.width : parent.width
     implicitHeight: content.implicitHeight + 8
@@ -87,6 +88,7 @@ Item {
                                 modelData: parent.modelData
                                 controller: stackRow.controller
                                 clipboard: stackRow.clipboard
+                                shellLauncher: stackRow.shellLauncher
                             }
                         }
                     }

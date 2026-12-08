@@ -9,6 +9,9 @@
   <entry name="updateInterval" type="Int">
     <default>30</default>
   </entry>
+  <entry name="terminalProgram" type="String">
+    <default>konsole</default>
+  </entry>
   <entry name="serverOverviewRefreshInterval" type="Int">
     <default>45</default>
   </entry>

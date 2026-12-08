@@ -16,6 +16,7 @@ PlasmoidItem {
     property alias sharedClipboard: clipboard
     property alias sharedUnixSocketBridge: unixSocketBridge
     property alias sharedSshTunnelManager: sshTunnelManager
+    property alias sharedContainerShellLauncher: containerShellLauncher
 
     // Tooltip data exposed from DashboardController
     property var tooltipData: page.tooltipData
@@ -53,6 +54,16 @@ PlasmoidItem {
     
         onTunnelOutput: function(serverId, output) {
             console.log("[DockHub SSH]", serverId, output)
+        }
+    }
+
+    ContainerShellLauncher {
+        id: containerShellLauncher
+
+        onShellError: function(httpStatus, message) {
+            page.errorText = httpStatus === 403
+                ? Shared.Strings.shellProxyAccessDenied
+                : (message || Shared.Strings.shellAccessCheckFailed);
         }
     }
 
@@ -226,6 +237,7 @@ PlasmoidItem {
                         delegate: Components.ContainerListItem {
                             controller: page
                             clipboard: root.sharedClipboard
+                            shellLauncher: root.sharedContainerShellLauncher
                         }
                     }
                     PlasmaComponents.Label {
@@ -242,6 +254,7 @@ PlasmoidItem {
                 controller: page
                 clipboard: root.sharedClipboard
                 unixSocketBridge: root.sharedUnixSocketBridge
+                shellLauncher: root.sharedContainerShellLauncher
             }
         }
     }

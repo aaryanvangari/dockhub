@@ -10,6 +10,7 @@ ColumnLayout {
     id: resourcePage
     property var controller
     property var clipboard
+    property var shellLauncher
     property var unixSocketBridge
     Layout.fillWidth: true
     Layout.fillHeight: true
@@ -142,6 +143,7 @@ ColumnLayout {
                         modelData: row.modelData
                         controller: resourcePage.controller
                         clipboard: resourcePage.clipboard
+                        shellLauncher: resourcePage.shellLauncher
                     }
                 }
             

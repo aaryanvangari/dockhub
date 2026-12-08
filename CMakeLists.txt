@@ -64,6 +64,8 @@ qt_add_qml_module(dockhub
     OUTPUT_DIRECTORY "${DOCKHUB_QML_MODULE_DIR}"
 
     SOURCES
+        src/ContainerShellLauncher.h
+        src/ContainerShellLauncher.cpp
         src/UnixSocketBridge.h
         src/UnixSocketBridge.cpp
         src/SshTunnelManager.h

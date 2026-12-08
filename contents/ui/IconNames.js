@@ -35,6 +35,7 @@ var image = "tools-media-optical-burn-image";
 var network = "network-wired-activated";
 var networkWired = "network-wired";
 var logs = "kde-im-log-viewer";
+var shell = "utilities-terminal";
 var events = "view-history";
 var tag = "tag";
 
