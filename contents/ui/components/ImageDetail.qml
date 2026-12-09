@@ -111,6 +111,9 @@ Flickable {
                             text: Shared.Strings.imageInformation
                             font.bold: true
                         }
+                        UsageTag {
+                            used: Number(modelData.Containers || 0) > 0
+                        }
                     }
                     GridLayout {
                         Layout.fillWidth: true

@@ -59,6 +59,9 @@ Flickable {
                             font.pixelSize: 12
                             elide: Text.ElideRight
                         }
+                        UsageTag {
+                            used: controller.volumeIsUsed(modelData)
+                        }
                     }
                 }
                 Kirigami.Icon {
@@ -244,6 +247,11 @@ Flickable {
                                         PlasmaComponents.Label {
                                             text: Shared.Strings.readOnly + ": " + (modelData.RW ? Shared.Strings.no : Shared.Strings.yes)
                                         }
+                                    }
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 1
+                                        color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
                                     }
                                 }
                             }

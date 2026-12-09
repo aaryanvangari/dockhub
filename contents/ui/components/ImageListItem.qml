@@ -63,6 +63,10 @@ Item {
                 text: Shared.Strings.valueLabel(Shared.Strings.size, ContainerData.formatBytes(imageRow.modelData.Size))
                 elide: Text.ElideRight
             }
+            UsageTag {
+                used: Number(imageRow.modelData.Containers || 0) > 0
+                Layout.rightMargin: 14
+            }
         }
         Rectangle {
             Layout.fillWidth: true

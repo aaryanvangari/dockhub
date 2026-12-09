@@ -48,6 +48,10 @@ Item {
                 font.pixelSize: 12
                 elide: Text.ElideRight
             }
+            UsageTag {
+                used: controller.volumeIsUsed(volumeRow.modelData)
+                Layout.rightMargin: 14
+            }
         }
         Rectangle {
             Layout.fillWidth: true
