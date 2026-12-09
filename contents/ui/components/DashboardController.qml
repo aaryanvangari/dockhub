@@ -17,6 +17,8 @@ Item {
     property var servers: []
     property var selectedServer: null
     property string selectedResource: ""
+    property var selectedResourceItem: null
+    property string detailKind: ""
     property var resourceItems: []
     property var resourceCache: ({})
     property var resourceRequests: ({})
@@ -616,6 +618,7 @@ Item {
         const cacheIsFresh = cached && Date.now() - Number(cached.updatedAt || 0) < refreshInterval;
     
         selectedResource = resource;
+        selectedResourceItem = null;
         resourcePage = 0;
         expandedNetworkId = "";
         expandedVolumeName = "";
@@ -655,6 +658,130 @@ Item {
             };
             resourceRequestStartTimer.restart();
         }
+    }
+
+    function openResourceDetail(item) {
+        selectedResourceItem = item;
+        const resource = selectedResource;
+        if (resource === "Networks") {
+            page.expandedNetworkId = "";
+            page.toggleNetworkExpanded(item);
+        } else if (resource === "Images") {
+            page.expandedImageId = "";
+            page.toggleImageExpanded(item);
+        } else if (resource === "Volumes") {
+            page.expandedVolumeName = "";
+            page.toggleVolumeExpanded(item);
+        } else if (resource === "Stacks") {
+            page.expandedStackName = item.name;
+        }
+        detailKind = resource;
+    }
+
+    function closeResourceDetail() {
+        selectedResourceItem = null;
+        detailKind = "";
+        expandedId = "";
+        expandedNetworkId = "";
+        expandedImageId = "";
+        expandedVolumeName = "";
+        expandedStackName = "";
+    }
+
+    function openContainerDetail(container) {
+        selectedResourceItem = container;
+        expandedId = "";
+        detailKind = "Containers";
+        page.toggleExpanded(container);
+    }
+
+    function currentDetailItem() {
+        if (!selectedResourceItem)
+            return ({});
+        const collection = detailKind === "Containers" ? containers : resourceItems;
+        const key = detailKind === "Containers" || detailKind === "Images" || detailKind === "Networks"
+            ? "Id" : "name";
+        const wanted = detailKind === "Volumes"
+            ? (selectedResourceItem.Name || selectedResourceItem.name)
+            : (selectedResourceItem[key] || selectedResourceItem.Id);
+        for (let i = 0; i < collection.length; ++i) {
+            const candidate = collection[i];
+            const value = detailKind === "Volumes"
+                ? (candidate.Name || candidate.name)
+                : (candidate[key] || candidate.Id);
+            if (value === wanted)
+                return candidate;
+        }
+        return selectedResourceItem || ({});
+    }
+
+    function detailDisplayName() {
+        const item = currentDetailItem();
+        if (detailKind === "Containers")
+            return ContainerData.containerName(item);
+        if (detailKind === "Images") {
+            const tags = item.RepoTags || [];
+            return tags.length && tags[0] !== "<none>:<none>" ? tags[0] : String(item.Id || "—").slice(0, 19);
+        }
+        return String(item.Name || item.name || item.Id || item.ID || "—");
+    }
+
+    function refreshContainerDetail() {
+        const server = selectedServer;
+        const selected = currentDetailItem();
+        const id = String(selected.Id || "");
+        if (!server || !id || detailKind !== "Containers")
+            return;
+
+        const updated = containers.slice();
+        for (let i = 0; i < updated.length; ++i) {
+            if (updated[i].Id === id) {
+                updated[i] = Object.assign({}, updated[i], {
+                    inspectLoading: true,
+                    inspectError: ""
+                });
+                setContainers(updated);
+                break;
+            }
+        }
+
+        DockerApi.inspectContainer(server, id, function (result) {
+            if (!page.selectedServer || page.selectedServer.url !== server.url ||
+                page.detailKind !== "Containers" || !page.selectedResourceItem ||
+                page.selectedResourceItem.Id !== id)
+                return;
+
+            const current = page.containers.slice();
+            for (let i = 0; i < current.length; ++i) {
+                if (current[i].Id === id) {
+                    current[i] = Object.assign({}, current[i], {
+                        inspect: result.success ? result.data : current[i].inspect,
+                        inspectLoading: false,
+                        inspectError: result.success ? "" : (result.error || Shared.Strings.couldNotLoadContainers)
+                    });
+                    page.setContainers(current);
+                    break;
+                }
+            }
+        }, unixSocketBridge);
+
+        if (ContainerData.isRunning(selected))
+            queueStatsRequest(server, id);
+    }
+
+    function volumeIsUsed(volume) {
+        const name = String(volume.Name || volume.name || "");
+        if (!name)
+            return false;
+        for (let i = 0; i < containers.length; ++i) {
+            const mounts = containers[i].Mounts || [];
+            for (let j = 0; j < mounts.length; ++j) {
+                const mount = mounts[j];
+                if (mount.Type === "volume" && (mount.Name === name || mount.Source === name))
+                    return true;
+            }
+        }
+        return false;
     }
 
     function refreshCurrentResource() {

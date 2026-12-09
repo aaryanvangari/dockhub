@@ -13,6 +13,7 @@ QQC2.Frame {
     property var shellLauncher
     required property var modelData
     property var controller
+    signal clicked()
     readonly property bool shellSupported: {
         const server = controller.selectedServer;
         return server && (server.connectionType === "socket" || server.connectionType === "ssh" ||
@@ -39,7 +40,7 @@ QQC2.Frame {
             visible: !controller.configuration.compactLayout
             MouseArea {
                 anchors.fill: parent
-                onClicked: controller.toggleExpanded(modelData)
+                onClicked: delegateRoot.clicked()
                 cursorShape: Qt.PointingHandCursor
             }
             ColumnLayout {
@@ -209,7 +210,7 @@ QQC2.Frame {
             visible: controller.configuration.compactLayout
             MouseArea {
                 anchors.fill: parent
-                onClicked: controller.toggleExpanded(modelData)
+                onClicked: delegateRoot.clicked()
                 cursorShape: Qt.PointingHandCursor
             }
             ColumnLayout {
@@ -310,20 +311,6 @@ QQC2.Frame {
                         QQC2.ToolTip.visible: hovered
                         onClicked: controller.setContainerState(modelData, !ContainerData.isRunning(modelData))
                     }
-                }
-            }
-        }
-        Loader {
-            Layout.fillWidth: true
-        
-            active: controller.expandedId === modelData.Id
-            visible: active
-        
-            sourceComponent: Component {
-                ContainerDetail {
-                    controller: delegateRoot.controller
-                    modelData: delegateRoot.modelData
-                    clipboard: delegateRoot.clipboard
                 }
             }
         }

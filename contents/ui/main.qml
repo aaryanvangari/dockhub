@@ -109,10 +109,18 @@ PlasmoidItem {
                 visible: page.selectedServer !== null
                 icon.name: IconNames.back
                 display: QQC2.AbstractButton.IconOnly
-                QQC2.ToolTip.text: page.selectedResource !== "" ? Shared.Strings.backToServer : Shared.Strings.backToServers
+                QQC2.ToolTip.text: page.detailKind !== "" && page.selectedResource !== "" ? Shared.Strings.backToServer : page.detailKind !== "" ? Shared.Strings.backToList : page.selectedResource !== "" ? Shared.Strings.backToServer : Shared.Strings.backToServers
                 QQC2.ToolTip.visible: hovered
                 onClicked: {
-                    if (page.selectedResource !== "") {
+                    if (page.detailKind !== "") {
+                        page.closeResourceDetail();
+                        page.selectedResource = "";
+                        page.selectedServer = null;
+                        page.resourceError = "";
+                        page.errorText = "";
+                        page.noticeText = "";
+                        page.refreshDashboard();
+                    } else if (page.selectedResource !== "") {
                         page.selectedResource = "";
                         page.resourceError = "";
                         page.logsContainerId = "";
@@ -130,7 +138,9 @@ PlasmoidItem {
             Kirigami.Heading {
                 Layout.fillWidth: true
                 level: 2
-                text: page.selectedResource === "Logs"
+                text: page.detailKind !== ""
+                    ? page.selectedServer.name
+                    : page.selectedResource === "Logs"
                     ? "Logs → " + page.logsContainerName
                     : page.selectedResource !== ""
                         ? page.selectedServer.name + " · " + page.selectedResource
@@ -147,7 +157,12 @@ PlasmoidItem {
                 QQC2.ToolTip.text: Shared.Strings.refresh
                 QQC2.ToolTip.visible: hovered
                 onClicked: {
-                    if (page.selectedResource !== "")
+                    if (page.detailKind !== "") {
+                        if (page.detailKind === "Containers")
+                            page.refreshContainerDetail();
+                        else
+                            page.refreshCurrentResource();
+                    } else if (page.selectedResource !== "")
                         page.refreshCurrentResource();
                     else if (page.selectedServer)
                         page.refreshContainers(true);
@@ -162,16 +177,50 @@ PlasmoidItem {
                 onClicked: Plasmoid.internalAction("configure").trigger()
             }
         }
-        ColumnLayout {
+        RowLayout {
+            id: detailBar
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: topBar.bottom
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            visible: page.detailKind !== ""
+            PlasmaComponents.ToolButton {
+                icon.name: IconNames.back
+                display: QQC2.AbstractButton.IconOnly
+                QQC2.ToolTip.text: Shared.Strings.backToList
+                QQC2.ToolTip.visible: hovered
+                onClicked: page.closeResourceDetail()
+            }
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                level: 2
+                text: page.detailKind === "Containers"
+                    ? Shared.Strings.containersLabel
+                    : Shared.Strings.resourceName(page.detailKind)
+                font.bold: true
+                elide: Text.ElideRight
+            }
+        }
+        ColumnLayout {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: detailBar.visible ? detailBar.bottom : topBar.bottom
             anchors.bottom: parent.bottom
             anchors.leftMargin: 10
             anchors.rightMargin: 10
             anchors.bottomMargin: 10
             anchors.topMargin: 10
             spacing: 10
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                visible: page.detailKind !== ""
+                level: 2
+                text: page.detailDisplayName()
+                font.bold: true
+                font.weight: Font.Black
+                elide: Text.ElideRight
+            }
             PlasmaComponents.Label {
                 Layout.fillWidth: true
                 visible: page.errorText !== "" || page.noticeText !== "" && page.selectedResource !== "Logs"
@@ -201,7 +250,7 @@ PlasmoidItem {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: page.selectedServer !== null && page.selectedResource === ""
+                visible: page.selectedServer !== null && page.selectedResource === "" && page.detailKind === ""
                 QQC2.TextField {
                     id: containerSearchField
                     Layout.fillWidth: true
@@ -238,6 +287,9 @@ PlasmoidItem {
                             controller: page
                             clipboard: root.sharedClipboard
                             shellLauncher: root.sharedContainerShellLauncher
+                            onClicked: {
+                                page.openContainerDetail(modelData);
+                            }
                         }
                     }
                     PlasmaComponents.Label {
@@ -255,6 +307,43 @@ PlasmoidItem {
                 clipboard: root.sharedClipboard
                 unixSocketBridge: root.sharedUnixSocketBridge
                 shellLauncher: root.sharedContainerShellLauncher
+            }
+            Loader {
+                id: detailLoader
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: page.detailKind !== ""
+                active: visible
+                source: ""
+                onLoaded: {
+                    item.modelData = Qt.binding(function() { return page.currentDetailItem() || ({}); });
+                }
+            }
+            Connections {
+                target: page
+                function onDetailKindChanged() {
+                    if (page.detailKind === "") {
+                        detailLoader.source = "";
+                        return;
+                    }
+                    const paths = {
+                        Containers: "components/ContainerDetail.qml",
+                        Networks: "components/NetworkDetail.qml",
+                        Images: "components/ImageDetail.qml",
+                        Volumes: "components/VolumeDetail.qml",
+                        Stacks: "components/StackDetail.qml"
+                    };
+                    const initialProperties = {
+                        controller: page,
+                        modelData: page.currentDetailItem() || ({}),
+                        clipboard: root.sharedClipboard
+                    };
+                    if (page.detailKind === "Containers")
+                        initialProperties.fullPage = true;
+                    if (page.detailKind === "Stacks")
+                        initialProperties.shellLauncher = root.sharedContainerShellLauncher;
+                    detailLoader.setSource(paths[page.detailKind], initialProperties);
+                }
             }
         }
     }

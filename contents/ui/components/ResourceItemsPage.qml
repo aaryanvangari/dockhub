@@ -15,7 +15,7 @@ ColumnLayout {
     Layout.fillWidth: true
     Layout.fillHeight: true
     visible: controller.selectedServer !== null &&
-            controller.selectedResource !== ""
+            controller.selectedResource !== "" && controller.detailKind === ""
     spacing: 8
 
     Loader {
@@ -121,6 +121,7 @@ ColumnLayout {
                         modelData: row.modelData
                         controller: resourcePage.controller
                         clipboard: resourcePage.clipboard
+                        onClicked: resourcePage.controller.openResourceDetail(modelData)
                     }
                 }
             
@@ -132,6 +133,7 @@ ColumnLayout {
                         modelData: row.modelData
                         controller: resourcePage.controller
                         clipboard: resourcePage.clipboard
+                        onClicked: resourcePage.controller.openResourceDetail(modelData)
                     }
                 }
             
@@ -144,6 +146,7 @@ ColumnLayout {
                         controller: resourcePage.controller
                         clipboard: resourcePage.clipboard
                         shellLauncher: resourcePage.shellLauncher
+                        onClicked: resourcePage.controller.openResourceDetail(modelData)
                     }
                 }
             
@@ -164,6 +167,7 @@ ColumnLayout {
                         modelData: row.modelData
                         controller: resourcePage.controller
                         clipboard: resourcePage.clipboard
+                        onClicked: resourcePage.controller.openResourceDetail(modelData)
                     }
                 }
             

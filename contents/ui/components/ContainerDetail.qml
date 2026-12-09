@@ -10,6 +10,7 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     property var controller
     property var clipboard
+    property bool fullPage: false
     required property var modelData
 
     Layout.fillWidth: true
@@ -19,7 +20,8 @@ ColumnLayout {
         id: detailFlickable
 
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(Math.max(detailContent.height, 120), 300)
+        Layout.fillHeight: fullPage
+        Layout.preferredHeight: fullPage ? -1 : Math.min(Math.max(detailContent.height, 120), 300)
 
         contentHeight: detailContent.height
         clip: true
