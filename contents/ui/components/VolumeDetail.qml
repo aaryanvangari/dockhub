@@ -253,5 +253,5 @@ Flickable {
             }
         }
     }
-    QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
+    QQC2.ScrollBar.vertical: DetailScrollBar { targetFlickable: volumeRow }
 }
