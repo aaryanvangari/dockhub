@@ -35,7 +35,10 @@ function formatBytes(bytes) {
         unit = "GB";
     }
     const digits = unit === "B" ? 0 : 2;
-    return value.toFixed(digits).replace(/\.?0+$/, "") + unit;
+    let formatted = value.toFixed(digits);
+    if (digits > 0)
+        formatted = formatted.replace(/\.?0+$/, "");
+    return formatted + unit;
 }
 
 function cpu(container) {
