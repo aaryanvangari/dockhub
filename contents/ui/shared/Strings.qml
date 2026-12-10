@@ -122,7 +122,11 @@ QtObject {
     readonly property string stacks: i18n("Stacks")
     readonly property string images: i18n("Images")
     readonly property string networks: i18n("Networks")
+    readonly property string running: i18n("Running")
     readonly property string stopped: i18n("Stopped")
+    readonly property string paused: i18n("Paused")
+    readonly property string restarting: i18n("Restarting")
+    readonly property string failed: i18n("Failed")
     readonly property string healthy: i18n("Healthy")
     readonly property string unhealthy: i18n("Unhealthy")
     readonly property string events24h: i18n("Events (24h)")
@@ -155,7 +159,9 @@ QtObject {
     readonly property string page: i18n("Page")
     readonly property string more: i18n("More")
     readonly property string textSize: i18n("Text Size")
-
+    readonly property string noServerStatistics: i18n("No server statistics available")
+    readonly property string loadingServerStatistics: i18n("Loading server statistics…")
+    
     function valueLabel(label, value) {
         return label + ": " + String(value);
     }

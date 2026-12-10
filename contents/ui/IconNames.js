@@ -56,3 +56,9 @@ var size = "transform-scale";
 var blockIo = "drive-harddisk";
 var ports = "kdeconnect-tray";
 var scope = "zoom"
+
+var running = "media-playback-start"
+var stopped = "media-playback-stop"
+var paused = "media-playback-pause"
+var restarting = "view-refresh"
+var failed = "data-error"
