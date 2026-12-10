@@ -16,6 +16,8 @@ Kirigami.ScrollablePage {
     // Settings owned by the General page.
     property int cfg_updateInterval: 30
     property int cfg_updateIntervalDefault: 30
+    property string cfg_terminalProgram: "konsole"
+    property string cfg_terminalProgramDefault: "konsole"
     property int cfg_serverOverviewRefreshInterval: 45
     property int cfg_serverOverviewRefreshIntervalDefault: 45
     property int cfg_tooltipRefreshInterval: 10
@@ -54,6 +56,32 @@ Kirigami.ScrollablePage {
     property string cfg_serversDefault: "[]"
     property int cfg_largeServerStatsInterval: 1
     property int cfg_largeServerStatsIntervalDefault: 120
+
+    // Settings owned by the Colors page, accepted when Plasma initializes all pages.
+    property string cfg_statusRunningLight: "#16833b"
+    property string cfg_statusRunningDark: "#6fe08a"
+    property string cfg_statusStoppedLight: "#c62828"
+    property string cfg_statusStoppedDark: "#ff7770"
+    property string cfg_statusPausedLight: "#a85b00"
+    property string cfg_statusPausedDark: "#ffc05c"
+    property string cfg_statusRestartingLight: "#1769aa"
+    property string cfg_statusRestartingDark: "#74baff"
+    property string cfg_statusFailedLight: "#b34a00"
+    property string cfg_statusFailedDark: "#ff9a55"
+    property string cfg_usageUsedColor: "#16833b"
+    property string cfg_usageUnusedColor: "#b45309"
+    property string cfg_statusRunningLightDefault: "#16833b"
+    property string cfg_statusRunningDarkDefault: "#6fe08a"
+    property string cfg_statusStoppedLightDefault: "#c62828"
+    property string cfg_statusStoppedDarkDefault: "#ff7770"
+    property string cfg_statusPausedLightDefault: "#a85b00"
+    property string cfg_statusPausedDarkDefault: "#ffc05c"
+    property string cfg_statusRestartingLightDefault: "#1769aa"
+    property string cfg_statusRestartingDarkDefault: "#74baff"
+    property string cfg_statusFailedLightDefault: "#b34a00"
+    property string cfg_statusFailedDarkDefault: "#ff9a55"
+    property string cfg_usageUsedColorDefault: "#16833b"
+    property string cfg_usageUnusedColorDefault: "#b45309"
 
     readonly property string serversLabel: i18n("Servers")
     readonly property string serverLabel: i18n("Server")

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 import "../shared" as Shared
 import "../IconNames.js" as IconNames
 
@@ -17,37 +18,39 @@ Item {
     readonly property int statusColumnWidth: 32
     readonly property int rowWidth: 320
     readonly property int serverWidth: 150
+    readonly property bool darkTheme: Kirigami.Theme.backgroundColor.hsvValue < 0.5
+    readonly property string themeSuffix: darkTheme ? "Dark" : "Light"
 
     readonly property var statuses: [
         {
             key: "running",
             label: Shared.Strings.running,
             icon: IconNames.running,
-            color: Kirigami.Theme.backgroundColor.hsvValue < 0.5 ? "#6fe08a" : "#16833b"
+            color: Plasmoid.configuration["statusRunning" + root.themeSuffix] || (root.darkTheme ? "#6fe08a" : "#16833b")
         },
         {
             key: "stopped",
             label: Shared.Strings.stopped,
             icon: IconNames.stopped,
-            color: Kirigami.Theme.backgroundColor.hsvValue < 0.5 ? "#ff7770" : "#c62828"
+            color: Plasmoid.configuration["statusStopped" + root.themeSuffix] || (root.darkTheme ? "#ff7770" : "#c62828")
         },
         {
             key: "paused",
             label: Shared.Strings.paused,
             icon: IconNames.paused,
-            color: Kirigami.Theme.backgroundColor.hsvValue < 0.5 ? "#ffc05c" : "#a85b00"
+            color: Plasmoid.configuration["statusPaused" + root.themeSuffix] || (root.darkTheme ? "#ffc05c" : "#a85b00")
         },
         {
             key: "restarting",
             label: Shared.Strings.restarting,
             icon: IconNames.restarting,
-            color: Kirigami.Theme.backgroundColor.hsvValue < 0.5 ? "#74baff" : "#1769aa"
+            color: Plasmoid.configuration["statusRestarting" + root.themeSuffix] || (root.darkTheme ? "#74baff" : "#1769aa")
         },
         {
             key: "failed",
             label: Shared.Strings.failed,
             icon: IconNames.failed,
-            color: Kirigami.Theme.backgroundColor.hsvValue < 0.5 ? "#ff9a55" : "#b34a00"
+            color: Plasmoid.configuration["statusFailed" + root.themeSuffix] || (root.darkTheme ? "#ff9a55" : "#b34a00")
         }
     ]
 

@@ -13,4 +13,9 @@ ConfigModel {
         icon: IconNames.server
         source: "config/ConfigServers.qml"
     }
+    ConfigCategory {
+        name: i18n("Colors")
+        icon: "color-management"
+        source: "config/ConfigColors.qml"
+    }
 }

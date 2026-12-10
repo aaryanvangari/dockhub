@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 import "../IconNames.js" as IconNames
 
 Item {
@@ -42,12 +43,13 @@ Item {
 
     function badgeColor(status) {
         const darkTheme = Kirigami.Theme.backgroundColor.hsvValue < 0.5;
+        const suffix = darkTheme ? "Dark" : "Light";
         switch (status) {
-        case "running": return darkTheme ? "#6fe08a" : "#16833b";
-        case "stopped": return darkTheme ? "#ff7770" : "#c62828";
-        case "paused": return darkTheme ? "#ffc05c" : "#a85b00";
-        case "restarting": return darkTheme ? "#74baff" : "#1769aa";
-        case "failed": return darkTheme ? "#ff9a55" : "#b34a00";
+        case "running": return Plasmoid.configuration["statusRunning" + suffix] || (darkTheme ? "#6fe08a" : "#16833b");
+        case "stopped": return Plasmoid.configuration["statusStopped" + suffix] || (darkTheme ? "#ff7770" : "#c62828");
+        case "paused": return Plasmoid.configuration["statusPaused" + suffix] || (darkTheme ? "#ffc05c" : "#a85b00");
+        case "restarting": return Plasmoid.configuration["statusRestarting" + suffix] || (darkTheme ? "#74baff" : "#1769aa");
+        case "failed": return Plasmoid.configuration["statusFailed" + suffix] || (darkTheme ? "#ff9a55" : "#b34a00");
         default: return Kirigami.Theme.textColor;
         }
     }

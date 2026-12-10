@@ -69,6 +69,42 @@
   <entry name="largeServerStatsInterval" type="Int">
       <default>120</default>
   </entry>
+  <entry name="statusRunningLight" type="String">
+      <default>#16833b</default>
+  </entry>
+  <entry name="statusRunningDark" type="String">
+      <default>#6fe08a</default>
+  </entry>
+  <entry name="statusStoppedLight" type="String">
+      <default>#c62828</default>
+  </entry>
+  <entry name="statusStoppedDark" type="String">
+      <default>#ff7770</default>
+  </entry>
+  <entry name="statusPausedLight" type="String">
+      <default>#a85b00</default>
+  </entry>
+  <entry name="statusPausedDark" type="String">
+      <default>#ffc05c</default>
+  </entry>
+  <entry name="statusRestartingLight" type="String">
+      <default>#1769aa</default>
+  </entry>
+  <entry name="statusRestartingDark" type="String">
+      <default>#74baff</default>
+  </entry>
+  <entry name="statusFailedLight" type="String">
+      <default>#b34a00</default>
+  </entry>
+  <entry name="statusFailedDark" type="String">
+      <default>#ff9a55</default>
+  </entry>
+  <entry name="usageUsedColor" type="String">
+      <default>#16833b</default>
+  </entry>
+  <entry name="usageUnusedColor" type="String">
+      <default>#b45309</default>
+  </entry>
 </group>
 
 </kcfg>
