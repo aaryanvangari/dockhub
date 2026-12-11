@@ -24,6 +24,7 @@ QQC2.Frame {
     readonly property int actionCellSize: Kirigami.Units.gridUnit * 1.35
     readonly property int actionColumnWidth: actionCellSize * 6
     readonly property int actionColumnSpacing: 10
+    readonly property int rowSpacing: 5
     readonly property bool running: ContainerData.isRunning(modelData)
     readonly property bool paused: String(modelData.State || "").toLowerCase() === "paused"
     readonly property bool darkTheme: Kirigami.Theme.backgroundColor.hsvValue < 0.5
@@ -111,7 +112,7 @@ QQC2.Frame {
                 anchors.right: parent.right
                 anchors.top: firstRow.bottom
                 anchors.topMargin: content.rowSpacing
-                height: Math.max(imageLabel.implicitHeight,
+                height: Math.max(imageLabel.implicitHeight + delegateRoot.rowSpacing,
                                  resourceMetrics.implicitHeight)
 
                 PlasmaComponents.Label {
