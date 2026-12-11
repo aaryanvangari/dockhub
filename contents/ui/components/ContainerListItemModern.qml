@@ -25,6 +25,7 @@ QQC2.Frame {
     readonly property int actionColumnWidth: 72
     readonly property int actionColumnSpacing: 2
     readonly property bool running: ContainerData.isRunning(modelData)
+    readonly property bool paused: String(modelData.State || "").toLowerCase() === "paused"
     readonly property bool darkTheme: Kirigami.Theme.backgroundColor.hsvValue < 0.5
     readonly property bool shellSupported: {
         const server = controller.selectedServer;
@@ -220,9 +221,21 @@ QQC2.Frame {
                     icon.height: delegateRoot.running ? delegateRoot.runningActionIconSize : delegateRoot.nonRunningActionIconSize
                     display: QQC2.AbstractButton.IconOnly
                     QQC2.ToolTip.text: delegateRoot.running ? Shared.Strings.stopContainer
+                                         : delegateRoot.paused ? Shared.Strings.resumeContainer
                                          : Shared.Strings.startContainer
                     QQC2.ToolTip.visible: hovered
-                    onClicked: controller.setContainerState(modelData, !delegateRoot.running)
+                    onClicked: controller.setContainerState(modelData, !delegateRoot.running, delegateRoot.paused)
+                }
+                PlasmaComponents.ToolButton {
+                    anchors.right: stopAction.left
+                    anchors.top: parent.top
+                    anchors.topMargin: firstRow.height + content.rowSpacing
+                    visible: delegateRoot.running
+                    icon.name: IconNames.paused
+                    display: QQC2.AbstractButton.IconOnly
+                    QQC2.ToolTip.text: Shared.Strings.pauseContainer
+                    QQC2.ToolTip.visible: hovered
+                    onClicked: controller.pauseContainer(modelData)
                 }
             }
         }

@@ -1634,14 +1634,16 @@ Item {
     }
 
 
-    function setContainerState(container, start) {
+    function setContainerState(container, start, resume) {
         const server = page.selectedServer;
 
         if (!server)
             return;
 
         const callback = function (result) {
-            page.noticeText = result.success ? (start ? Shared.Strings.containerStarted : Shared.Strings.containerStopped) : (result.error || Shared.Strings.actionFailed);
+            page.noticeText = result.success
+                ? (resume ? Shared.Strings.containerResumed : start ? Shared.Strings.containerStarted : Shared.Strings.containerStopped)
+                : (result.error || Shared.Strings.actionFailed);
 
             if (result.success) {
                 if (page.selectedResource === "")
@@ -1653,10 +1655,31 @@ Item {
             }
         };
 
-        if (start)
+        if (resume)
+            DockerApi.unpauseContainer(server, container.Id, callback, unixSocketBridge);
+        else if (start)
             DockerApi.startContainer(server, container.Id, callback, unixSocketBridge);
         else
             DockerApi.stopContainer(server, container.Id, callback, unixSocketBridge);
+    }
+
+    function pauseContainer(container) {
+        const server = page.selectedServer;
+        if (!server)
+            return;
+
+        DockerApi.pauseContainer(server, container.Id, function (result) {
+            page.noticeText = result.success ? Shared.Strings.containerPaused : (result.error || Shared.Strings.actionFailed);
+            if (!result.success)
+                return;
+
+            if (page.selectedResource === "")
+                page.refreshContainers();
+            else if (page.selectedResource === "Stacks")
+                page.refreshContainers(false, false, false);
+            else
+                page.refreshCurrentResource();
+        }, unixSocketBridge);
     }
 
     Timer {
