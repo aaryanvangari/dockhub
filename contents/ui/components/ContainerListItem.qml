@@ -14,6 +14,7 @@ QQC2.Frame {
     required property var modelData
     property var controller
     signal clicked()
+    readonly property bool paused: String(modelData.State || "").toLowerCase() === "paused"
     readonly property bool shellSupported: {
         const server = controller.selectedServer;
         return server && (server.connectionType === "socket" || server.connectionType === "ssh" ||
@@ -83,12 +84,24 @@ QQC2.Frame {
                         }
                     }
                     PlasmaComponents.ToolButton {
-                        icon.name: ContainerData.isRunning(modelData) ? IconNames.containerStop : IconNames.containerStart
-                        text: ContainerData.isRunning(modelData) ? Shared.Strings.stop : Shared.Strings.start
+                        visible: ContainerData.isRunning(modelData)
+                        text: Shared.Strings.pause
                         display: QQC2.AbstractButton.TextBesideIcon
-                        QQC2.ToolTip.text: ContainerData.isRunning(modelData) ? Shared.Strings.stopContainer : Shared.Strings.startContainer
+                        icon.name: IconNames.paused
+                        QQC2.ToolTip.text: Shared.Strings.pauseContainer
                         QQC2.ToolTip.visible: hovered
-                        onClicked: controller.setContainerState(modelData, !ContainerData.isRunning(modelData))
+                        onClicked: controller.pauseContainer(modelData)
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: ContainerData.isRunning(modelData) ? IconNames.containerStop : IconNames.containerStart
+                        text: ContainerData.isRunning(modelData) ? Shared.Strings.stop
+                             : delegateRoot.paused ? Shared.Strings.resume : Shared.Strings.start
+                        display: QQC2.AbstractButton.TextBesideIcon
+                        QQC2.ToolTip.text: ContainerData.isRunning(modelData) ? Shared.Strings.stopContainer
+                                             : delegateRoot.paused ? Shared.Strings.resumeContainer
+                                             : Shared.Strings.startContainer
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.setContainerState(modelData, !ContainerData.isRunning(modelData), delegateRoot.paused)
                     }
                 }
                 Row {
@@ -305,11 +318,23 @@ QQC2.Frame {
                         }
                     }
                     PlasmaComponents.ToolButton {
-                        icon.name: ContainerData.isRunning(modelData) ? IconNames.containerStop : IconNames.containerStart
-                        display: QQC2.AbstractButton.TextBesideIcon
-                        QQC2.ToolTip.text: ContainerData.isRunning(modelData) ? Shared.Strings.stopContainer : Shared.Strings.startContainer
+                        visible: ContainerData.isRunning(modelData)
+                        display: QQC2.AbstractButton.IconOnly
+                        icon.name: IconNames.paused
+                        QQC2.ToolTip.text: Shared.Strings.pauseContainer
                         QQC2.ToolTip.visible: hovered
-                        onClicked: controller.setContainerState(modelData, !ContainerData.isRunning(modelData))
+                        onClicked: controller.pauseContainer(modelData)
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: ContainerData.isRunning(modelData) ? IconNames.containerStop : IconNames.containerStart
+                        text: ContainerData.isRunning(modelData) ? Shared.Strings.stop
+                             : delegateRoot.paused ? Shared.Strings.resume : Shared.Strings.start
+                        display: QQC2.AbstractButton.TextBesideIcon
+                        QQC2.ToolTip.text: ContainerData.isRunning(modelData) ? Shared.Strings.stopContainer
+                                             : delegateRoot.paused ? Shared.Strings.resumeContainer
+                                             : Shared.Strings.startContainer
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.setContainerState(modelData, !ContainerData.isRunning(modelData), delegateRoot.paused)
                     }
                 }
             }

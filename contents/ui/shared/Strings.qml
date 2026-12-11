@@ -32,6 +32,8 @@ QtObject {
     readonly property string offlineOrUnreachable: i18n("Offline or unreachable")
     readonly property string stop: i18n("Stop")
     readonly property string start: i18n("Start")
+    readonly property string pause: i18n("Pause")
+    readonly property string resume: i18n("Resume")
     readonly property string stopContainer: i18n("Stop container")
     readonly property string startContainer: i18n("Start container")
     readonly property string pauseContainer: i18n("Pause container")
