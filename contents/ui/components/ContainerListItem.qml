@@ -14,6 +14,7 @@ QQC2.Frame {
     required property var modelData
     property var controller
     signal clicked()
+    readonly property bool running: ContainerData.isRunning(modelData)
     readonly property bool paused: String(modelData.State || "").toLowerCase() === "paused"
     readonly property bool shellSupported: {
         const server = controller.selectedServer;
@@ -38,7 +39,6 @@ QQC2.Frame {
         Item {
             Layout.fillWidth: true
             implicitHeight: rowContent.implicitHeight
-            visible: !controller.configuration.compactLayout
             MouseArea {
                 anchors.fill: parent
                 onClicked: delegateRoot.clicked()
@@ -61,7 +61,6 @@ QQC2.Frame {
                     }
                     PlasmaComponents.ToolButton {
                         visible: ContainerData.isRunning(modelData) && delegateRoot.shellSupported
-                        text: Shared.Strings.shell
                         display: QQC2.AbstractButton.TextBesideIcon
                         icon.name: IconNames.shell
                         QQC2.ToolTip.text: Shared.Strings.shell
@@ -70,12 +69,9 @@ QQC2.Frame {
                     }
                     PlasmaComponents.ToolButton {
                         visible: ContainerData.isRunning(modelData)
-                        icon.name: IconNames.logs
-                        text: Shared.Strings.logs
-                    
+                        icon.name: IconNames.logs                    
                         QQC2.ToolTip.text: Shared.Strings.logs
                         QQC2.ToolTip.visible: hovered
-                    
                         onClicked: {
                             controller.openResource("Logs", false, {
                                 id: modelData.Id,
@@ -84,24 +80,51 @@ QQC2.Frame {
                         }
                     }
                     PlasmaComponents.ToolButton {
-                        visible: ContainerData.isRunning(modelData)
-                        text: Shared.Strings.pause
-                        display: QQC2.AbstractButton.TextBesideIcon
+                        visible: !delegateRoot.running && !delegateRoot.paused
+                        icon.name: IconNames.containerStart
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.startContainer
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.setContainerState(modelData, true)
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: delegateRoot.running
                         icon.name: IconNames.paused
+                        display: QQC2.AbstractButton.IconOnly
                         QQC2.ToolTip.text: Shared.Strings.pauseContainer
                         QQC2.ToolTip.visible: hovered
                         onClicked: controller.pauseContainer(modelData)
                     }
                     PlasmaComponents.ToolButton {
-                        icon.name: ContainerData.isRunning(modelData) ? IconNames.containerStop : IconNames.containerStart
-                        text: ContainerData.isRunning(modelData) ? Shared.Strings.stop
-                             : delegateRoot.paused ? Shared.Strings.resume : Shared.Strings.start
-                        display: QQC2.AbstractButton.TextBesideIcon
-                        QQC2.ToolTip.text: ContainerData.isRunning(modelData) ? Shared.Strings.stopContainer
-                                             : delegateRoot.paused ? Shared.Strings.resumeContainer
-                                             : Shared.Strings.startContainer
+                        visible: delegateRoot.paused
+                        icon.name: IconNames.containerStart
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.resumeContainer
                         QQC2.ToolTip.visible: hovered
-                        onClicked: controller.setContainerState(modelData, !ContainerData.isRunning(modelData), delegateRoot.paused)
+                        onClicked: controller.setContainerState(modelData, true, true)
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: delegateRoot.running || delegateRoot.paused
+                        icon.name: IconNames.containerStop
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.stopContainer
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.setContainerState(modelData, false)
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: delegateRoot.running || delegateRoot.paused
+                        icon.name: IconNames.containerRestart
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.restart
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.restartContainer(modelData)
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: IconNames.remove
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.actionDelete
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.removeContainer(modelData)
                     }
                 }
                 Row {
@@ -213,128 +236,6 @@ QQC2.Frame {
                                 opacity: 0.9
                             }
                         }
-                    }
-                }
-            }
-        }
-        Item {
-            Layout.fillWidth: true
-            implicitHeight: rowContentCompact.implicitHeight
-            visible: controller.configuration.compactLayout
-            MouseArea {
-                anchors.fill: parent
-                onClicked: delegateRoot.clicked()
-                cursorShape: Qt.PointingHandCursor
-            }
-            ColumnLayout {
-                id: rowContentCompact
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                spacing: 3
-                RowLayout {
-                    Layout.fillWidth: true
-                    RowLayout {
-                        Layout.minimumWidth: 0
-                        Layout.preferredWidth: 1
-                        Layout.horizontalStretchFactor: 20
-                        PlasmaComponents.Label {
-                            Layout.fillWidth: true
-                            text: ContainerData.containerName(modelData)
-                            color: ContainerData.isRunning(modelData) ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
-                            font.bold: true
-                            elide: Text.ElideRight
-                        }
-                    }
-                    RowLayout {
-                        spacing: 4
-                        Kirigami.Icon {
-                            source: IconNames.cpu
-                            Layout.preferredWidth: 20
-                            Layout.preferredHeight: 20
-                        }
-                        PlasmaComponents.Label {
-                            text: ContainerData.cpu(modelData)
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                            opacity: 0.9
-                        }
-                    }
-                    RowLayout {
-                        spacing: 4
-                        Kirigami.Icon {
-                            source: IconNames.memory
-                            Layout.preferredWidth: 20
-                            Layout.preferredHeight: 20
-                        }
-                        PlasmaComponents.Label {
-                            text: ContainerData.memory(modelData) + " (" + ContainerData.memoryPercent(modelData) + ")"
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                            opacity: 0.9
-                        }
-                    }
-                    RowLayout {
-                        spacing: 4
-                        MouseArea {
-                            Layout.preferredWidth: 24
-                            Layout.preferredHeight: 24
-                            hoverEnabled: true
-                            cursorShape: Qt.ArrowCursor
-                        
-                            Kirigami.Icon {
-                                anchors.fill: parent
-                                source: IconNames.containerStatus
-                                color: modelData.State === Shared.Strings.runningLower
-                                       ? Kirigami.Theme.positiveTextColor
-                                       : Kirigami.Theme.negativeTextColor
-                            }
-                        
-                            QQC2.ToolTip.text: modelData.State + " - " + ContainerData.field(modelData.Status)
-                            QQC2.ToolTip.visible: controller.configuration.compactLayout && containsMouse
-                        }
-                    }
-                    PlasmaComponents.ToolButton {
-                        visible: ContainerData.isRunning(modelData) && delegateRoot.shellSupported
-                        text: Shared.Strings.shell
-                        display: QQC2.AbstractButton.IconOnly
-                        icon.name: IconNames.shell
-                        QQC2.ToolTip.text: Shared.Strings.shell
-                        QQC2.ToolTip.visible: hovered
-                        onClicked: shellLauncher.open(String(modelData.Id || ""), controller.selectedServer, controller.configuration.terminalProgram || "konsole")
-                    }
-                    PlasmaComponents.ToolButton {
-                        visible: ContainerData.isRunning(modelData)
-                        icon.name: IconNames.logs
-                    
-                        QQC2.ToolTip.text: Shared.Strings.logs
-                        QQC2.ToolTip.visible: hovered
-                    
-                        onClicked: {
-                            controller.openResource("Logs", false, {
-                                id: modelData.Id,
-                                name: ContainerData.containerName(modelData)
-                            });
-                        }
-                    }
-                    PlasmaComponents.ToolButton {
-                        visible: ContainerData.isRunning(modelData)
-                        display: QQC2.AbstractButton.IconOnly
-                        icon.name: IconNames.paused
-                        QQC2.ToolTip.text: Shared.Strings.pauseContainer
-                        QQC2.ToolTip.visible: hovered
-                        onClicked: controller.pauseContainer(modelData)
-                    }
-                    PlasmaComponents.ToolButton {
-                        icon.name: ContainerData.isRunning(modelData) ? IconNames.containerStop : IconNames.containerStart
-                        text: ContainerData.isRunning(modelData) ? Shared.Strings.stop
-                             : delegateRoot.paused ? Shared.Strings.resume : Shared.Strings.start
-                        display: QQC2.AbstractButton.TextBesideIcon
-                        QQC2.ToolTip.text: ContainerData.isRunning(modelData) ? Shared.Strings.stopContainer
-                                             : delegateRoot.paused ? Shared.Strings.resumeContainer
-                                             : Shared.Strings.startContainer
-                        QQC2.ToolTip.visible: hovered
-                        onClicked: controller.setContainerState(modelData, !ContainerData.isRunning(modelData), delegateRoot.paused)
                     }
                 }
             }

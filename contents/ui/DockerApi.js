@@ -301,11 +301,11 @@ function unpauseContainer(server, id, callback, unixSocketBridge) {
     );
 }
 
-function removeContainer(server, id, callback, unixSocketBridge) {
+function removeContainer(server, id, callback, unixSocketBridge, force) {
     request(
         server,
         "DELETE",
-        "/containers/" + encodeURIComponent(id) + "?force=false",
+        "/containers/" + encodeURIComponent(id) + "?force=" + (force ? "true" : "false"),
         null,
         callback,
         unixSocketBridge

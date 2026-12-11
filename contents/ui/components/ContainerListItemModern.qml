@@ -19,11 +19,11 @@ QQC2.Frame {
     readonly property int imageNameFontSizeOffset: 3
     readonly property int detailFontSizeOffset: 2
     readonly property int minimumDetailFontSize: 6
-    readonly property int runningActionIconSize: Kirigami.Units.iconSizes.small
-    readonly property int nonRunningActionIconSize: Kirigami.Units.iconSizes.medium
+    readonly property int actionIconSize: Kirigami.Units.iconSizes.small
     readonly property int metricsGap: 16
-    readonly property int actionColumnWidth: 72
-    readonly property int actionColumnSpacing: 2
+    readonly property int actionCellSize: Kirigami.Units.gridUnit * 1.35
+    readonly property int actionColumnWidth: actionCellSize * 6
+    readonly property int actionColumnSpacing: 10
     readonly property bool running: ContainerData.isRunning(modelData)
     readonly property bool paused: String(modelData.State || "").toLowerCase() === "paused"
     readonly property bool darkTheme: Kirigami.Theme.backgroundColor.hsvValue < 0.5
@@ -44,7 +44,10 @@ QQC2.Frame {
     readonly property int imageFontSize: Math.max(minimumDetailFontSize, Kirigami.Theme.defaultFont.pointSize - imageNameFontSizeOffset)
 
     width: ListView.view ? ListView.view.width : parent.width
-    padding: 8
+    topPadding: 8
+    bottomPadding: 8
+    leftPadding: 4
+    rightPadding: 4
     background: Rectangle {
         color: Kirigami.Theme.backgroundColor
         Rectangle {
@@ -82,16 +85,17 @@ QQC2.Frame {
                 anchors.right: actions.left
                 anchors.rightMargin: delegateRoot.actionColumnSpacing
                 anchors.top: parent.top
-                height: Math.max(nameLabel.implicitHeight, statusMetrics.implicitHeight, topActions.height)
+                height: Math.max(nameLabel.implicitHeight, actionGrid.implicitHeight)
 
                 PlasmaComponents.Label {
                     id: nameLabel
                     anchors.left: parent.left
-                    anchors.right: statusMetrics.left
+                    anchors.right: parent.right
                     anchors.rightMargin: delegateRoot.metricsGap
                     anchors.verticalCenter: parent.verticalCenter
                     text: ContainerData.containerName(modelData)
                     font.bold: true
+                    color: delegateRoot.statusColor
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize + delegateRoot.containerNameFontSizeOffset
                     elide: Text.ElideRight
                     MouseArea {
@@ -99,42 +103,16 @@ QQC2.Frame {
                         onClicked: delegateRoot.clicked()
                     }
                 }
-                Row {
-                    id: statusMetrics
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
-                    PlasmaComponents.Label {
-                        text: delegateRoot.statusText
-                        color: delegateRoot.statusColor
-                        font.pointSize: delegateRoot.detailFontSize
-                        font.bold: true
-                    }
-                    PlasmaComponents.Label {
-                        text: "-"
-                        visible: delegateRoot.running && ContainerData.uptime(modelData) !== ""
-                        color: Kirigami.Theme.textColor
-                        font.pointSize: delegateRoot.detailFontSize
-                    }
-                    PlasmaComponents.Label {
-                        text: ContainerData.uptime(modelData)
-                        visible: delegateRoot.running
-                        color: Kirigami.Theme.textColor
-                        font.pointSize: delegateRoot.detailFontSize
-                    }
-                }
             }
 
             Item {
                 id: secondRow
                 anchors.left: parent.left
-                anchors.right: actions.left
-                anchors.rightMargin: delegateRoot.actionColumnSpacing
+                anchors.right: parent.right
                 anchors.top: firstRow.bottom
                 anchors.topMargin: content.rowSpacing
                 height: Math.max(imageLabel.implicitHeight,
-                                 resourceMetrics.implicitHeight,
-                                 delegateRoot.running ? stopAction.implicitHeight : 0)
+                                 resourceMetrics.implicitHeight)
 
                 PlasmaComponents.Label {
                     id: imageLabel
@@ -171,7 +149,18 @@ QQC2.Frame {
                         font.pointSize: delegateRoot.detailFontSize
                     }
                     PlasmaComponents.Label {
-                        visible: !delegateRoot.running
+                        text: delegateRoot.statusText
+                        color: delegateRoot.statusColor
+                        font.pointSize: delegateRoot.detailFontSize
+                        font.bold: true
+                    }
+                    PlasmaComponents.Label {
+                        text: "-"
+                        visible: ContainerData.uptime(modelData) !== ""
+                        font.pointSize: delegateRoot.detailFontSize
+                    }
+                    PlasmaComponents.Label {
+                        visible: ContainerData.uptime(modelData) !== ""
                         text: ContainerData.uptime(modelData)
                         font.pointSize: delegateRoot.detailFontSize
                     }
@@ -185,14 +174,24 @@ QQC2.Frame {
                 width: delegateRoot.actionColumnWidth
                 height: content.implicitHeight
 
-                Row {
-                    id: topActions
+                GridLayout {
+                    id: actionGrid
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    height: delegateRoot.running ? implicitHeight : 0
+                    width: implicitWidth
+                    columns: delegateRoot.running ? 6 : delegateRoot.paused ? 4 : 2
+                    columnSpacing: 0
+                    rowSpacing: 0
+
                     PlasmaComponents.ToolButton {
                         visible: delegateRoot.running && delegateRoot.shellSupported
+                        Layout.preferredWidth: delegateRoot.actionCellSize
+                        Layout.preferredHeight: delegateRoot.actionCellSize
+                        Layout.minimumWidth: delegateRoot.actionCellSize
+                        Layout.maximumWidth: delegateRoot.actionCellSize
                         icon.name: IconNames.shell
+                        icon.width: delegateRoot.actionIconSize
+                        icon.height: delegateRoot.actionIconSize
                         display: QQC2.AbstractButton.IconOnly
                         QQC2.ToolTip.text: Shared.Strings.shell
                         QQC2.ToolTip.visible: hovered
@@ -200,7 +199,13 @@ QQC2.Frame {
                     }
                     PlasmaComponents.ToolButton {
                         visible: delegateRoot.running
+                        Layout.preferredWidth: delegateRoot.actionCellSize
+                        Layout.preferredHeight: delegateRoot.actionCellSize
+                        Layout.minimumWidth: delegateRoot.actionCellSize
+                        Layout.maximumWidth: delegateRoot.actionCellSize
                         icon.name: IconNames.logs
+                        icon.width: delegateRoot.actionIconSize
+                        icon.height: delegateRoot.actionIconSize
                         display: QQC2.AbstractButton.IconOnly
                         QQC2.ToolTip.text: Shared.Strings.logs
                         QQC2.ToolTip.visible: hovered
@@ -209,33 +214,90 @@ QQC2.Frame {
                             name: ContainerData.containerName(modelData)
                         })
                     }
-                }
-                PlasmaComponents.ToolButton {
-                    id: stopAction
-                    anchors.centerIn: delegateRoot.running ? undefined : parent
-                    anchors.right: delegateRoot.running ? parent.right : undefined
-                    anchors.top: delegateRoot.running ? parent.top : undefined
-                    anchors.topMargin: delegateRoot.running ? firstRow.height + content.rowSpacing : 0
-                    icon.name: delegateRoot.running ? IconNames.containerStop : IconNames.containerStart
-                    icon.width: delegateRoot.running ? delegateRoot.runningActionIconSize : delegateRoot.nonRunningActionIconSize
-                    icon.height: delegateRoot.running ? delegateRoot.runningActionIconSize : delegateRoot.nonRunningActionIconSize
-                    display: QQC2.AbstractButton.IconOnly
-                    QQC2.ToolTip.text: delegateRoot.running ? Shared.Strings.stopContainer
-                                         : delegateRoot.paused ? Shared.Strings.resumeContainer
-                                         : Shared.Strings.startContainer
-                    QQC2.ToolTip.visible: hovered
-                    onClicked: controller.setContainerState(modelData, !delegateRoot.running, delegateRoot.paused)
-                }
-                PlasmaComponents.ToolButton {
-                    anchors.right: stopAction.left
-                    anchors.top: parent.top
-                    anchors.topMargin: firstRow.height + content.rowSpacing
-                    visible: delegateRoot.running
-                    icon.name: IconNames.paused
-                    display: QQC2.AbstractButton.IconOnly
-                    QQC2.ToolTip.text: Shared.Strings.pauseContainer
-                    QQC2.ToolTip.visible: hovered
-                    onClicked: controller.pauseContainer(modelData)
+                    PlasmaComponents.ToolButton {
+                        visible: delegateRoot.running || delegateRoot.paused
+                        Layout.preferredWidth: delegateRoot.actionCellSize
+                        Layout.preferredHeight: delegateRoot.actionCellSize
+                        Layout.minimumWidth: delegateRoot.actionCellSize
+                        Layout.maximumWidth: delegateRoot.actionCellSize
+                        icon.name: IconNames.containerStop
+                        icon.width: delegateRoot.actionIconSize
+                        icon.height: delegateRoot.actionIconSize
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.stopContainer
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.setContainerState(modelData, false)
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: delegateRoot.running || delegateRoot.paused
+                        Layout.preferredWidth: delegateRoot.actionCellSize
+                        Layout.preferredHeight: delegateRoot.actionCellSize
+                        Layout.minimumWidth: delegateRoot.actionCellSize
+                        Layout.maximumWidth: delegateRoot.actionCellSize
+                        icon.name: IconNames.containerRestart
+                        icon.width: delegateRoot.actionIconSize
+                        icon.height: delegateRoot.actionIconSize
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.restart
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.restartContainer(modelData)
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: delegateRoot.running
+                        Layout.preferredWidth: delegateRoot.actionCellSize
+                        Layout.preferredHeight: delegateRoot.actionCellSize
+                        Layout.minimumWidth: delegateRoot.actionCellSize
+                        Layout.maximumWidth: delegateRoot.actionCellSize
+                        icon.name: IconNames.paused
+                        icon.width: delegateRoot.actionIconSize
+                        icon.height: delegateRoot.actionIconSize
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.pauseContainer
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.pauseContainer(modelData)
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: delegateRoot.paused
+                        Layout.preferredWidth: delegateRoot.actionCellSize
+                        Layout.preferredHeight: delegateRoot.actionCellSize
+                        Layout.minimumWidth: delegateRoot.actionCellSize
+                        Layout.maximumWidth: delegateRoot.actionCellSize
+                        icon.name: IconNames.containerStart
+                        icon.width: delegateRoot.actionIconSize
+                        icon.height: delegateRoot.actionIconSize
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.resumeContainer
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.setContainerState(modelData, true, true)
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: !delegateRoot.running && !delegateRoot.paused
+                        Layout.preferredWidth: delegateRoot.actionCellSize
+                        Layout.preferredHeight: delegateRoot.actionCellSize
+                        Layout.minimumWidth: delegateRoot.actionCellSize
+                        Layout.maximumWidth: delegateRoot.actionCellSize
+                        icon.name: IconNames.containerStart
+                        icon.width: delegateRoot.actionIconSize
+                        icon.height: delegateRoot.actionIconSize
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.startContainer
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.setContainerState(modelData, true)
+                    }
+                    PlasmaComponents.ToolButton {
+                        visible: true
+                        Layout.preferredWidth: delegateRoot.actionCellSize
+                        Layout.preferredHeight: delegateRoot.actionCellSize
+                        Layout.minimumWidth: delegateRoot.actionCellSize
+                        Layout.maximumWidth: delegateRoot.actionCellSize
+                        icon.name: IconNames.remove
+                        icon.width: delegateRoot.actionIconSize
+                        icon.height: delegateRoot.actionIconSize
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.actionDelete
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: controller.removeContainer(modelData)
+                    }
                 }
             }
         }

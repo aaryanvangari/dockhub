@@ -1641,9 +1641,15 @@ Item {
             return;
 
         const callback = function (result) {
-            page.noticeText = result.success
-                ? (resume ? Shared.Strings.containerResumed : start ? Shared.Strings.containerStarted : Shared.Strings.containerStopped)
-                : (result.error || Shared.Strings.actionFailed);
+            if (result.success) {
+                page.errorText = "";
+                page.noticeText = resume ? Shared.Strings.containerResumed
+                                         : start ? Shared.Strings.containerStarted
+                                                 : Shared.Strings.containerStopped;
+            } else {
+                page.noticeText = "";
+                page.errorText = result.error || Shared.Strings.actionFailed;
+            }
 
             if (result.success) {
                 if (page.selectedResource === "")
@@ -1669,7 +1675,13 @@ Item {
             return;
 
         DockerApi.pauseContainer(server, container.Id, function (result) {
-            page.noticeText = result.success ? Shared.Strings.containerPaused : (result.error || Shared.Strings.actionFailed);
+            if (result.success) {
+                page.errorText = "";
+                page.noticeText = Shared.Strings.containerPaused;
+            } else {
+                page.noticeText = "";
+                page.errorText = result.error || Shared.Strings.actionFailed;
+            }
             if (!result.success)
                 return;
 
@@ -1680,6 +1692,56 @@ Item {
             else
                 page.refreshCurrentResource();
         }, unixSocketBridge);
+    }
+
+    function restartContainer(container) {
+        const server = page.selectedServer;
+        if (!server)
+            return;
+
+        DockerApi.restartContainer(server, container.Id, function (result) {
+            if (result.success) {
+                page.errorText = "";
+                page.noticeText = Shared.Strings.containerRestarted;
+            } else {
+                page.noticeText = "";
+                page.errorText = result.error || Shared.Strings.actionFailed;
+            }
+            if (!result.success)
+                return;
+
+            if (page.selectedResource === "")
+                page.refreshContainers();
+            else if (page.selectedResource === "Stacks")
+                page.refreshContainers(false, false, false);
+            else
+                page.refreshCurrentResource();
+        }, unixSocketBridge);
+    }
+
+    function removeContainer(container) {
+        const server = page.selectedServer;
+        if (!server)
+            return;
+
+        DockerApi.removeContainer(server, container.Id, function (result) {
+            if (result.success) {
+                page.errorText = "";
+                page.noticeText = Shared.Strings.containerRemoved;
+            } else {
+                page.noticeText = "";
+                page.errorText = result.error || Shared.Strings.actionFailed;
+            }
+            if (!result.success)
+                return;
+
+            if (page.selectedResource === "")
+                page.refreshContainers();
+            else if (page.selectedResource === "Stacks")
+                page.refreshContainers(false, false, false);
+            else
+                page.refreshCurrentResource();
+        }, unixSocketBridge, true);
     }
 
     Timer {
