@@ -1,3 +1,18 @@
+dockhub (3.0.0-1) unstable; urgency=medium
+
+  * Revamped Container List
+  * Revamped global notifications bar
+  * Revamped action buttons and added Resume, Pause, Delete buttons for containers
+  * Revamped Tab bar for most used functions
+  * Rewritten navigation. Individual pages for lists and details page. 2 header bars navigation
+  * Configurable colors throughout the plasmoid
+  * Better tooltips with icons
+  * Tags in images and volumes pages to show `Used` and `Unused` info
+  * Custom scrollbar which is invisible
+  * Fixed a bug where paused container is starting instead of resuming
+  
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Fri, 11 Dec 2026 07:50:00 +0530
+
 dockhub (2.5.0-1) unstable; urgency=medium
 
   * Added interactive container shell access for Unix socket, SSH, and plain HTTP connections.
