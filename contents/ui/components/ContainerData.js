@@ -7,6 +7,74 @@ function isRunning(container) {
     return container.State === "running";
 }
 
+function uptime(container) {
+    const state = String(container.State || "").toLowerCase();
+    const isActive = state === "running" || state === "paused";
+    const startedAt = isActive && container.inspect && container.inspect.State ? container.inspect.State.StartedAt : "";
+    const started = Date.parse(startedAt);
+    if (isActive && isFinite(started) && started > 0) {
+        const seconds = Math.max(0, Math.floor((Date.now() - started) / 1000));
+        if (seconds >= 86400)
+            return Math.floor(seconds / 86400) + "d";
+        if (seconds >= 3600)
+            return Math.floor(seconds / 3600) + "h";
+        return Math.max(1, Math.floor(seconds / 60)) + "m";
+    }
+
+    // Container list responses include uptime for active containers and the
+    // time since exit for stopped containers.
+    const status = String(container.Status || "");
+    let match = status.match(/\bUp\s+(?:about\s+)?(\d+)\s+(second|minute|hour|day|week|month|year)s?\b/i);
+    if (!match && !isActive)
+        match = status.match(/\b(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago\b/i);
+    if (!match)
+        return "";
+    const unit = match[2].toLowerCase();
+    const abbreviation = unit.indexOf("second") === 0 ? "s"
+                       : unit.indexOf("minute") === 0 ? "m"
+                       : unit.indexOf("hour") === 0 ? "h"
+                       : unit.indexOf("day") === 0 ? "d"
+                       : unit.indexOf("week") === 0 ? "w"
+                       : unit.indexOf("month") === 0 ? "mo" : "y";
+    return match[1] + abbreviation;
+}
+
+function memoryText(container) {
+    const stats = container.stats && container.stats.memory_stats;
+    if (!stats || stats.usage === undefined || stats.usage === null)
+        return "—";
+    const bytes = Number(stats.usage);
+    if (!isFinite(bytes))
+        return "—";
+    if (bytes < 1000)
+        return bytes.toFixed(1) + " B";
+    if (bytes < 1000000)
+        return (bytes / 1000).toFixed(1) + " kB";
+    if (bytes < 1000000000)
+        return (bytes / 1000000).toFixed(1) + " MB";
+    return (bytes / 1000000000).toFixed(1) + " GB";
+}
+
+function statusText(container, labels) {
+    const state = String(container.State || "").toLowerCase();
+    if (state === "running") return labels.running;
+    if (state === "paused") return labels.paused;
+    if (state === "restarting") return labels.restarting;
+    if (state === "dead") return labels.failed;
+    return labels.stopped;
+}
+
+function statusColor(container, configuration, darkTheme) {
+    const state = String(container.State || "").toLowerCase();
+    const category = state === "running" ? "Running"
+                   : state === "paused" ? "Paused"
+                   : state === "restarting" ? "Restarting"
+                   : state === "dead" ? "Failed"
+                   : "Stopped";
+    const suffix = darkTheme ? "Dark" : "Light";
+    return configuration["status" + category + suffix] || "";
+}
+
 function shortId(container) {
     return String(container.Id || "").slice(0, 12);
 }

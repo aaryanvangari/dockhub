@@ -283,12 +283,35 @@ PlasmoidItem {
                         clip: true
                         spacing: 6
                         model: page.filteredContainers
-                        delegate: Components.ContainerListItem {
-                            controller: page
-                            clipboard: root.sharedClipboard
-                            shellLauncher: root.sharedContainerShellLauncher
-                            onClicked: {
-                                page.openContainerDetail(modelData);
+                        delegate: Item {
+                            id: containerDelegate
+                            required property var modelData
+                            width: ListView.view ? ListView.view.width : parent.width
+                            implicitHeight: page.configuration.compactLayout ? modernItem.implicitHeight : standardItem.implicitHeight
+                            height: implicitHeight
+                            Components.ContainerListItemModern {
+                                id: modernItem
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                visible: page.configuration.compactLayout
+                                modelData: containerDelegate.modelData
+                                controller: page
+                                clipboard: root.sharedClipboard
+                                shellLauncher: root.sharedContainerShellLauncher
+                                onClicked: page.openContainerDetail(containerDelegate.modelData)
+                            }
+                            Components.ContainerListItem {
+                                id: standardItem
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                visible: !page.configuration.compactLayout
+                                modelData: containerDelegate.modelData
+                                controller: page
+                                clipboard: root.sharedClipboard
+                                shellLauncher: root.sharedContainerShellLauncher
+                                onClicked: page.openContainerDetail(containerDelegate.modelData)
                             }
                         }
                     }
