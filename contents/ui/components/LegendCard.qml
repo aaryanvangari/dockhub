@@ -8,38 +8,45 @@ Rectangle {
     property string iconName
     property string label
     property var value
+    property bool interactive: true
+    property int labelSize: 14
+    property int valueSize: 14
+    property int labelMaxWidth: 84
+    property int rectangleHeight: 34
     signal activated
 
-    Layout.fillWidth: true
-    implicitHeight: Plasmoid.configuration.compactLayout ? 38 : 54
+    implicitHeight: rectangleHeight
     radius: 7
     color: Kirigami.Theme.alternateBackgroundColor
     border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: 8
-        spacing: 5
+        anchors.margins: 6
+        Layout.alignment: Qt.AlignLeft
+        spacing: 4
         Kirigami.Icon {
             source: iconName
-            Layout.preferredWidth: 20
-            Layout.preferredHeight: 20
+            Layout.preferredWidth: 16
+            Layout.preferredHeight: 16
         }
         PlasmaComponents.Label {
             text: label
-            Layout.fillWidth: true
+            Layout.preferredWidth: Math.min(implicitWidth, labelMaxWidth)
+            Layout.maximumWidth: labelMaxWidth
             elide: Text.ElideRight
-            font.pixelSize: 16
+            font.pixelSize: labelSize
         }
         PlasmaComponents.Label {
             text: String(value)
             font.bold: true
-            font.pixelSize: 16
+            font.pixelSize: valueSize
         }
     }
     MouseArea {
         anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
+        enabled: parent.interactive
+        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: parent.activated()
     }
 }

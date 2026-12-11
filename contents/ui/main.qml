@@ -251,6 +251,11 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: page.selectedServer !== null && page.selectedResource === "" && page.detailKind === ""
+                Components.ServerLegend {
+                    Layout.fillWidth: true
+                    summary: page.serverSummary
+                    onResourceSelected: resource => page.openResource(resource)
+                }
                 QQC2.TextField {
                     id: containerSearchField
                     Layout.fillWidth: true
@@ -268,11 +273,6 @@ PlasmoidItem {
                         if (containerSearchField.text !== page.containerSearchQuery)
                             containerSearchField.text = page.containerSearchQuery;
                     }
-                }
-                Components.ServerLegend {
-                    Layout.fillWidth: true
-                    summary: page.serverSummary
-                    onResourceSelected: resource => page.openResource(resource)
                 }
                 Item {
                     Layout.fillWidth: true
