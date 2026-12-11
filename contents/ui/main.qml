@@ -379,7 +379,8 @@ PlasmoidItem {
                     onClicked: root.sharedClipboard.content = page.errorText || page.noticeText
                 }
                 PlasmaComponents.ToolButton {
-                    icon.name: IconNames.close                    display: QQC2.AbstractButton.IconOnly
+                    icon.name: IconNames.close
+                    display: QQC2.AbstractButton.IconOnly
                     QQC2.ToolTip.text: Shared.Strings.dismissMessage
                     QQC2.ToolTip.visible: hovered
                     Accessible.name: Shared.Strings.dismissMessage
