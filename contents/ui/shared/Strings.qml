@@ -165,6 +165,7 @@ QtObject {
     readonly property string textSize: i18n("Text Size")
     readonly property string noServerStatistics: i18n("No server statistics available")
     readonly property string loadingServerStatistics: i18n("Loading server statistics…")
+    readonly property string dismissMessage: i18n("Dismiss message")
     
     function valueLabel(label, value) {
         return label + ": " + String(value);

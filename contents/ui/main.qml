@@ -221,13 +221,6 @@ PlasmoidItem {
                 font.weight: Font.Black
                 elide: Text.ElideRight
             }
-            PlasmaComponents.Label {
-                Layout.fillWidth: true
-                visible: page.errorText !== "" || page.noticeText !== "" && page.selectedResource !== "Logs"
-                text: page.errorText || page.noticeText
-                color: page.errorText ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
-                wrapMode: Text.Wrap
-            }
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -366,6 +359,34 @@ PlasmoidItem {
                     if (page.detailKind === "Stacks")
                         initialProperties.shellLauncher = root.sharedContainerShellLauncher;
                     detailLoader.setSource(paths[page.detailKind], initialProperties);
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                visible: page.errorText !== "" || (page.noticeText !== "" && page.selectedResource !== "Logs")
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
+                    text: page.errorText || page.noticeText
+                    color: page.errorText ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+                    wrapMode: Text.Wrap
+                }
+                PlasmaComponents.ToolButton {
+                    icon.name: IconNames.copy
+                    display: QQC2.AbstractButton.IconOnly
+                    QQC2.ToolTip.text: Shared.Strings.copy
+                    QQC2.ToolTip.visible: hovered
+                    Accessible.name: Shared.Strings.copy
+                    onClicked: root.sharedClipboard.content = page.errorText || page.noticeText
+                }
+                PlasmaComponents.ToolButton {
+                    icon.name: IconNames.close                    display: QQC2.AbstractButton.IconOnly
+                    QQC2.ToolTip.text: Shared.Strings.dismissMessage
+                    QQC2.ToolTip.visible: hovered
+                    Accessible.name: Shared.Strings.dismissMessage
+                    onClicked: {
+                        page.errorText = "";
+                        page.noticeText = "";
+                    }
                 }
             }
         }

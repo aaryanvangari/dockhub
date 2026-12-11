@@ -13,6 +13,7 @@ var settings = "configure";
 var add = "list-add";
 var remove = "delete";
 var copy = "edit-copy";
+var close = "window-close"
 
 var serverConnected = "ime-fullwidth";
 var serverDisconnected = "ime-fullwidth";
