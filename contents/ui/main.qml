@@ -274,7 +274,7 @@ PlasmoidItem {
                         id: containerList
                         anchors.fill: parent
                         clip: true
-                        spacing: 6
+                        spacing: 2
                         model: page.filteredContainers
                         delegate: Item {
                             id: containerDelegate
@@ -361,32 +361,43 @@ PlasmoidItem {
                     detailLoader.setSource(paths[page.detailKind], initialProperties);
                 }
             }
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
                 visible: page.errorText !== "" || (page.noticeText !== "" && page.selectedResource !== "Logs")
-                PlasmaComponents.Label {
+                spacing: 2
+                Rectangle {
                     Layout.fillWidth: true
-                    text: page.errorText || page.noticeText
-                    color: page.errorText ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
-                    wrapMode: Text.Wrap
+                    Layout.preferredHeight: 1
+                    color: Qt.alpha(Kirigami.Theme.textColor, 0.25)
                 }
-                PlasmaComponents.ToolButton {
-                    icon.name: IconNames.copy
-                    display: QQC2.AbstractButton.IconOnly
-                    QQC2.ToolTip.text: Shared.Strings.copy
-                    QQC2.ToolTip.visible: hovered
-                    Accessible.name: Shared.Strings.copy
-                    onClicked: root.sharedClipboard.content = page.errorText || page.noticeText
-                }
-                PlasmaComponents.ToolButton {
-                    icon.name: IconNames.close
-                    display: QQC2.AbstractButton.IconOnly
-                    QQC2.ToolTip.text: Shared.Strings.dismissMessage
-                    QQC2.ToolTip.visible: hovered
-                    Accessible.name: Shared.Strings.dismissMessage
-                    onClicked: {
-                        page.errorText = "";
-                        page.noticeText = "";
+                RowLayout {
+                    Layout.fillWidth: true
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        text: page.errorText || page.noticeText
+                        color: page.errorText ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+                        font.bold: true
+                        font.pointSize: Math.min(8, Kirigami.Theme.defaultFont.pointSize)
+                        wrapMode: Text.Wrap
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: IconNames.copy
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.copy
+                        QQC2.ToolTip.visible: hovered
+                        Accessible.name: Shared.Strings.copy
+                        onClicked: root.sharedClipboard.content = page.errorText || page.noticeText
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: IconNames.close
+                        display: QQC2.AbstractButton.IconOnly
+                        QQC2.ToolTip.text: Shared.Strings.dismissMessage
+                        QQC2.ToolTip.visible: hovered
+                        Accessible.name: Shared.Strings.dismissMessage
+                        onClicked: {
+                            page.errorText = "";
+                            page.noticeText = "";
+                        }
                     }
                 }
             }
