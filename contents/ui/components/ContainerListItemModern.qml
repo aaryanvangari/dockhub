@@ -16,9 +16,9 @@ QQC2.Frame {
     signal clicked()
 
     readonly property int containerNameFontSizeOffset: 0
-    readonly property int imageNameFontSizeOffset: 1
+    readonly property int imageNameFontSizeOffset: 3
     readonly property int detailFontSizeOffset: 2
-    readonly property int minimumDetailFontSize: 8
+    readonly property int minimumDetailFontSize: 6
     readonly property int runningActionIconSize: Kirigami.Units.iconSizes.small
     readonly property int nonRunningActionIconSize: Kirigami.Units.iconSizes.medium
     readonly property int metricsGap: 16
