@@ -76,7 +76,7 @@ function statusColor(container, configuration, darkTheme) {
 }
 
 function shortId(container) {
-    return String(container.Id || "").slice(0, 12);
+    return String(container.Id || "").toUpperCase().slice(0, 12);
 }
 
 function containerName(container) {
@@ -156,8 +156,74 @@ function ioValues(container, kind) {
 }
 
 function networkNames(container) {
-    const networks = container.inspect && container.inspect.NetworkSettings ? container.inspect.NetworkSettings.Networks : null;
+    const settings = container.inspect && container.inspect.NetworkSettings
+        ? container.inspect.NetworkSettings : container.NetworkSettings || {};
+    const networks = settings.Networks || null;
     return networks ? Object.keys(networks) : [];
+}
+
+function containerIPs(container) {
+    const settings = container.inspect && container.inspect.NetworkSettings
+        ? container.inspect.NetworkSettings : container.NetworkSettings || {};
+    const addresses = [];
+    function addAddress(value) {
+        const address = String(value || "");
+        if (address && addresses.indexOf(address) < 0)
+            addresses.push(address);
+    }
+    addAddress(settings.IPAddress);
+    addAddress(settings.GlobalIPv6Address);
+    const networks = settings.Networks || {};
+    const names = Object.keys(networks);
+    for (let i = 0; i < names.length; ++i) {
+        const network = networks[names[i]] || {};
+        addAddress(network.IPAddress);
+        addAddress(network.GlobalIPv6Address);
+    }
+    return addresses.join(", ");
+}
+
+function summaryPortMappings(container) {
+    const ports = container.Ports || [];
+    const result = [];
+    const byMapping = {};
+    for (let i = 0; i < ports.length; ++i) {
+        const port = ports[i] || {};
+        if (port.PublicPort === undefined || port.PublicPort === null)
+            continue;
+        const hostPort = String(port.PublicPort);
+        const privatePort = String(port.PrivatePort || "");
+        const protocol = String(port.Type || "tcp").toLowerCase();
+        const ip = String(port.IP || "");
+        const formattedIP = ip.indexOf(":") >= 0 ? "[" + ip + "]" : ip;
+        const bindAddress = formattedIP ? formattedIP + ":" + hostPort : ":" + hostPort;
+        const suffix = protocol === "tcp" ? "" : "/" + protocol;
+        const key = hostPort + "|" + privatePort + "|" + protocol;
+        const detail = bindAddress + " -> " + privatePort + "/" + protocol;
+        if (byMapping[key]) {
+            if (byMapping[key].details.indexOf(detail) < 0)
+                byMapping[key].details.push(detail);
+        } else {
+            const mapping = {
+                label: ":" + hostPort + suffix,
+                details: [detail]
+            };
+            byMapping[key] = mapping;
+            result.push(mapping);
+        }
+    }
+    for (let i = 0; i < result.length; ++i)
+        result[i].copy = result[i].details.join("\n");
+    return result;
+}
+
+function summaryMounts(container) {
+    const mounts = container.Mounts || [];
+    return mounts.map(function (mount) {
+        const source = mount.Source || mount.Name || "—";
+        const destination = mount.Destination || "—";
+        return { label: destination, copy: source + " -> " + destination };
+    });
 }
 
 function portMappings(container) {
