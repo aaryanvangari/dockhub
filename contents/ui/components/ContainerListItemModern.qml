@@ -158,7 +158,7 @@ QQC2.Frame {
                     }
                     PlasmaComponents.Label {
                         id: mountsLabel
-                        text: Shared.Strings.mounts + " " + delegateRoot.mountMappings.length
+                        text: Shared.Strings.mounts + ": " + delegateRoot.mountMappings.length
                         font.pixelSize: delegateRoot.detailFontPixelSize
                         font.underline: mountsHover.hovered
                         visible: delegateRoot.mountMappings.length > 0
