@@ -24,7 +24,8 @@ Kirigami.ScrollablePage {
     property alias cfg_showServerVolumes: serverVolumesCheck.checked
     property alias cfg_servers: serializedServers.text
     property alias cfg_logSize: logSizeComboBox.currentIndex
-    property alias cfg_compactLayout: compactLayoutCheck.checked
+    property alias cfg_containerLayout: containerLayoutCombo.currentIndex
+    property alias cfg_showDetailedMetadataRow: detailedMetadataRowCheck.checked
     property alias cfg_serverLayout: serverLayoutComboBox.currentIndex
     property alias cfg_largeServerStatsInterval: largeServerStatsIntervalSpin.value
 
@@ -73,7 +74,8 @@ Kirigami.ScrollablePage {
     property int cfg_logSizeDefault: 1
     property string cfg_connectionTypeDefault: "[]"
     property string cfg_connectionType: ""
-    property bool cfg_compactLayoutDefault : false
+    property int cfg_containerLayoutDefault: 1
+    property bool cfg_showDetailedMetadataRowDefault: true
     property int cfg_serverLayoutDefault: 0
     property int cfg_largeServerStatsIntervalDefault: 120
 
@@ -113,7 +115,10 @@ Kirigami.ScrollablePage {
     readonly property string logSizeLarge: i18n("Large")
     readonly property string logsLabel: i18n("Logs")
     readonly property string containersLabel: i18n("Containers")
-    readonly property string compactLayoutLabel: i18n("Compact Layout")
+    readonly property string containerLayoutLabel: i18n("Container layout")
+    readonly property var containerLayoutOptions: [i18n("Standard"), i18n("Modern")]
+    readonly property string detailedMetadataRowLabel: i18n("Enable detailed meta data row")
+    readonly property string detailedMetadataRowHelp: i18n("Shows ID, IP, Network names, Mounts and Port Mappings. Click an item to copy its details.")
     readonly property string serverLayoutLabel: i18n("Server Layout")
     readonly property string serverLayoutTwoColumns: i18n("2 Columns")
     readonly property string serverLayoutThreeColumns: i18n("3 Columns")
@@ -201,14 +206,28 @@ Kirigami.ScrollablePage {
                 Kirigami.FormData.label: page.containersLabel
             }
 
+            QQC2.ComboBox {
+                id: containerLayoutCombo
+                Kirigami.FormData.label: page.containerLayoutLabel
+                model: page.containerLayoutOptions
+            }
+
             RowLayout {
                 Kirigami.FormData.label: " "
                 spacing: Kirigami.Units.largeSpacing
 
                 QQC2.CheckBox {
-                    id: compactLayoutCheck
-                    text: page.compactLayoutLabel
+                    id: detailedMetadataRowCheck
+                    text: page.detailedMetadataRowLabel
                 }
+            }
+
+            QQC2.Label {
+                text: page.detailedMetadataRowHelp
+                font: Kirigami.Theme.smallFont
+                wrapMode: Text.WordWrap
+                opacity: 0.75
+                Layout.fillWidth: true
             }
 
             QQC2.SpinBox {

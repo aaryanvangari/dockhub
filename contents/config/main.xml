@@ -60,8 +60,11 @@
   <entry name="logSize" type="Int">
     <default>1</default>
   </entry>
-  <entry name="compactLayout" type="Bool">
-    <default>false</default>
+  <entry name="containerLayout" type="Int">
+    <default>1</default>
+  </entry>
+  <entry name="showDetailedMetadataRow" type="Bool">
+    <default>true</default>
   </entry>
   <entry name="serverLayout" type="Int">
     <default>1</default>

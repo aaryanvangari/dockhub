@@ -46,8 +46,10 @@ Kirigami.ScrollablePage {
     property bool cfg_showServerImagesDefault: false
     property bool cfg_showServerVolumes: false
     property bool cfg_showServerVolumesDefault: false
-    property bool cfg_compactLayout: false
-    property bool cfg_compactLayoutDefault: false
+    property int cfg_containerLayout: 1
+    property int cfg_containerLayoutDefault: 1
+    property bool cfg_showDetailedMetadataRow: true
+    property bool cfg_showDetailedMetadataRowDefault: true
     property int cfg_logSize: 1
     property int cfg_logSizeDefault: 1
     property int cfg_serverLayout: 0
