@@ -12,8 +12,9 @@ ColumnLayout {
     property var clipboard
     property var shellLauncher
     property var unixSocketBridge
-    property real estimatedItemHeight: 64
-    readonly property int itemsPerPage: Math.max(1, Math.floor(resourceList.height / Math.max(1, estimatedItemHeight)))
+    // Base the page size on the viewport, not delegate heights. Delegate
+    // heights depend on the sliced model and would create a binding loop.
+    readonly property int itemsPerPage: Math.max(1, Math.floor(resourceList.height / 64))
     onItemsPerPageChanged: {
         const pageCount = Math.ceil(controller.resourceItems.length / itemsPerPage);
         if (pageCount > 0 && controller.resourcePage >= pageCount)
@@ -95,16 +96,10 @@ ColumnLayout {
                 id: row
             
                 required property var modelData
-                required property int index
             
                 width: ListView.view.width
                 implicitHeight: rowLoader.implicitHeight
 
-                onImplicitHeightChanged: {
-                    if (controller.resourcePage === 0 && index === 0 && implicitHeight > 0)
-                        resourcePage.estimatedItemHeight = implicitHeight;
-                }
-            
                 Loader {
                     id: rowLoader
                     width: parent.width

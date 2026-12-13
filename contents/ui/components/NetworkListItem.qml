@@ -13,7 +13,7 @@ Item {
     property var clipboard
     signal clicked()
     width: ListView.view ? ListView.view.width : parent.width
-    implicitHeight: content.implicitHeight + 12
+    implicitHeight: content.implicitHeight + 6
 
     ColumnLayout {
         id: content
