@@ -31,7 +31,7 @@ Item {
     property int statsUpdateCount: 0
     property int listWideStatsInterval: 5000
 
-    readonly property int maxConcurrentStatsRequests: 3
+    readonly property int maxConcurrentStatsRequests: 4
     readonly property int statsUpdateBatchSize: 10
 
     property bool resourceLoading: false
@@ -40,8 +40,17 @@ Item {
     property int resourcePageSize: 10
 
     property var containers: []
+    property var allContainers: []
+    property var visibleContainers: []
+    property var statsCache: ({})
+    property int statsRevision: 0
+    property int currentPage: 0
+    property int itemsPerPage: 1
+    property int pageContentHeight: 400
     property string containerSearchQuery: ""
-    readonly property var filteredContainers: page.filterContainers(page.containers, page.containerSearchQuery)
+    readonly property var filteredContainers: page.visibleContainers
+    readonly property int totalPages: Math.max(1, Math.ceil(page.filterContainers(page.allContainers, page.containerSearchQuery).length / Math.max(1, page.itemsPerPage)))
+    readonly property int filteredContainerCount: page.filterContainers(page.allContainers, page.containerSearchQuery).length
 
     property var serverSummary: ({
             stacks: 0,
@@ -886,9 +895,98 @@ Item {
             page.resourceItems = page.buildStackItems(containerList);
     }
 
+    function recomputeVisibleContainers(resetPage, scheduleStats) {
+        const filtered = page.filterContainers(page.allContainers, page.containerSearchQuery);
+        if (resetPage) page.currentPage = 0;
+        const maxPage = Math.max(0, Math.ceil(filtered.length / Math.max(1, page.itemsPerPage)) - 1);
+        page.currentPage = Math.min(page.currentPage, maxPage);
+        page.visibleContainers = filtered.slice(page.currentPage * page.itemsPerPage,
+                                                (page.currentPage + 1) * page.itemsPerPage);
+        if (scheduleStats !== false)
+            page.scheduleVisibleStats(false);
+    }
+
+    function setPageSize(height, delegateHeight) {
+        page.pageContentHeight = height;
+        if (!(delegateHeight > 0)) return;
+        const count = Math.max(1, Math.floor(height / Math.max(1, delegateHeight + 2)));
+        if (count === page.itemsPerPage) return;
+        page.itemsPerPage = count;
+        page.recomputeVisibleContainers(false);
+    }
+
+    function goToPage(index) {
+        const next = Math.max(0, Math.min(index, page.totalPages - 1));
+        if (next === page.currentPage) return;
+        ++page.statsGeneration;
+        page.currentPage = next;
+        page.recomputeVisibleContainers(false);
+    }
+
+    property int statsGeneration: 0
+    function scheduleVisibleStats(force) {
+        const server = page.selectedServer;
+        if (!server || page.selectedResource !== "") return;
+        ++page.statsGeneration;
+        const generation = page.statsGeneration;
+        page.pendingStatsQueue = [];
+        page.statsServer = server;
+        const requests = [];
+        for (let i = 0; i < page.visibleContainers.length; ++i) {
+            const c = page.visibleContainers[i];
+            if (c.State !== "running") continue;
+            const active = page.activeStatsRequests.some(function(request) {
+                return request.url === server.url && request.id === c.Id;
+            });
+            if (active) continue;
+            const key = server.serverId + "|" + c.Id;
+            const cached = page.statsCache[key];
+            if (!force && cached && Date.now() - cached.lastUpdated < 5000) {
+                page.applyStats(c.Id, cached.data);
+                continue;
+            }
+            requests.push({id: c.Id, generation: generation, key: key});
+        }
+        page.pendingStatsQueue = requests;
+        statsRefreshTimer.restart();
+    }
+
+    function applyStats(id, stats) {
+        let found = false;
+        for (let i = 0; i < page.allContainers.length; ++i) {
+            if (page.allContainers[i].Id !== id) continue;
+            page.allContainers[i].stats = stats;
+            found = true;
+            break;
+        }
+        if (!found) return;
+        for (let i = 0; i < page.containers.length; ++i) {
+            if (page.containers[i].Id === id)
+                page.containers[i].stats = stats;
+        }
+        for (let i = 0; i < page.visibleContainers.length; ++i) {
+            if (page.visibleContainers[i].Id === id)
+                page.visibleContainers[i].stats = stats;
+        }
+        ++page.statsRevision;
+    }
+
+    function containerById(id) {
+        // Dependents read statsRevision to refresh bindings without resetting the ListView model.
+        const revision = page.statsRevision;
+        for (let i = 0; i < page.allContainers.length; ++i) {
+            if (page.allContainers[i].Id === id)
+                return Object.assign({}, page.allContainers[i]);
+        }
+        return null;
+    }
+
     function requestContainerSearch() {
-        if (page.selectedResource === "" && page.containerSearchQuery.trim() !== "")
+        if (page.selectedResource === "") {
+            ++page.statsGeneration;
+            page.recomputeVisibleContainers(true);
             searchMetadataTimer.restart();
+        }
     }
 
     function filterContainers(containerList, searchText) {
@@ -947,6 +1045,7 @@ Item {
 
         const server = page.selectedServer;
         const pendingIds = [];
+        const generation = page.statsGeneration;
         const updated = page.containers.slice();
 
         for (let i = 0; i < updated.length; ++i) {
@@ -976,7 +1075,7 @@ Item {
                 ++activeRequests;
 
                 DockerApi.inspectContainer(server, id, function (result) {
-                    if (!page.selectedServer || page.selectedServer.url !== server.url)
+                    if (!page.selectedServer || page.selectedServer.url !== server.url || generation !== page.statsGeneration)
                         return;
 
                     const current = page.containers.slice();
@@ -993,7 +1092,16 @@ Item {
                         }
                     }
 
+                    for (let j = 0; j < page.allContainers.length; ++j) {
+                        if (page.allContainers[j].Id === id) {
+                            page.allContainers[j].inspect = result.success ? result.data : null;
+                            break;
+                        }
+                    }
+
                     --activeRequests;
+                    if (nextIndex >= pendingIds.length && activeRequests === 0)
+                        page.recomputeVisibleContainers(true);
                     startNext();
                 }, unixSocketBridge);
             }
@@ -1338,7 +1446,7 @@ Item {
 
         const shouldRefreshStats = refreshStats !== false;
         const shouldRefreshSummary = refreshSummary !== false;
-        const previouslyShown = page.containers;
+        const previouslyShown = page.allContainers;
 
         DockerApi.containers(selectedServer, true, function (result) {
             if (!page.selectedServer || page.selectedServer.url !== selectedServer.url)
@@ -1349,7 +1457,11 @@ Item {
             if (result.success) {
                 page.errorText = "";
 
-                page.setContainers(result.data.map(function (c) {
+                const sorted = result.data.slice().sort(function(a, b) {
+                    const delta = Number(b.Created || 0) - Number(a.Created || 0);
+                    return delta || String(a.Id || "").localeCompare(String(b.Id || ""));
+                });
+                page.allContainers = sorted.map(function (c) {
                     let previous = null;
 
                     for (let j = 0; j < previouslyShown.length; ++j) {
@@ -1365,7 +1477,14 @@ Item {
                         inspectLoading: previous ? previous.inspectLoading : false,
                         logs: previous ? previous.logs : ""
                     });
-                }));
+                });
+                page.setContainers(page.allContainers.slice());
+                const liveIds = ({});
+                for (let i = 0; i < page.allContainers.length; ++i) liveIds[page.selectedServer.serverId + "|" + page.allContainers[i].Id] = true;
+                const cache = Object.assign({}, page.statsCache);
+                Object.keys(cache).forEach(function(key) { if (key.indexOf(page.selectedServer.serverId + "|") === 0 && !liveIds[key]) delete cache[key]; });
+                page.statsCache = cache;
+                page.recomputeVisibleContainers(false, false);
 
                 if (page.containerSearchQuery.trim() !== "")
                     page.requestContainerSearch();
@@ -1375,8 +1494,7 @@ Item {
 
                 if (!shouldRefreshStats || page.selectedResource !== "")
                     return;
-
-                page.queueContainerStats(selectedServer, page.containers);
+                page.scheduleVisibleStats(true);
             } else {
                 page.errorText = result.error || Shared.Strings.couldNotLoadContainers;
             }
@@ -1391,7 +1509,6 @@ Item {
     
         statsRefreshTimer.stop();
         listWideStatsTimer.stop();
-        expandedStatsTimer.stop();
     }
 
     function queueStatsRequest(server, id) {
@@ -1453,23 +1570,6 @@ Item {
             page.queueStatsRequest(server, runningContainers[i].Id);
     }
 
-    function queueExpandedContainerStats() {
-        if (!page.selectedServer ||
-            page.selectedResource !== "" ||
-            page.expandedId === "") {
-            return;
-        }
-
-        const container = page.containers.find(function(item) {
-            return item.Id === page.expandedId;
-        });
-
-        if (!container || container.State !== "running")
-            return;
-
-        page.queueStatsRequest(page.selectedServer, container.Id);
-    }
-
     function flushStatsUpdates() {
         const ids = Object.keys(page.statsUpdateBuffer);
 
@@ -1513,10 +1613,8 @@ Item {
     
         const server = page.statsServer;
     
-        while (
-            page.activeStatsRequests.length < page.maxConcurrentStatsRequests &&
-            page.pendingStatsQueue.length > 0
-        ) {
+        // Diagnostic mode: launch every request for the visible page at once.
+        while (page.pendingStatsQueue.length > 0) {
             const queued = page.pendingStatsQueue.shift();
             const id = queued.id;
     
@@ -1533,7 +1631,9 @@ Item {
                 const stillCurrent =
                     page.selectedServer &&
                     page.selectedServer.url === server.url &&
-                    page.selectedResource === "";
+                    page.selectedResource === "" &&
+                    queued.generation === page.statsGeneration &&
+                    page.visibleContainers.some(function(c) { return c.Id === id; });
     
                 if (result.success && stillCurrent) {
                     const containerExists = page.containers.some(function(container) {
@@ -1542,22 +1642,14 @@ Item {
                     });
     
                     if (containerExists) {
-                        const buffer = Object.assign({}, page.statsUpdateBuffer);
-                        const isNewUpdate = !buffer[id];
-    
-                        buffer[id] = result.data;
-                        page.statsUpdateBuffer = buffer;
-    
-                        if (isNewUpdate)
-                            ++page.statsUpdateCount;
-    
-                        if (page.statsUpdateCount >= page.statsUpdateBatchSize)
-                            page.flushStatsUpdates();
+                        const cache = Object.assign({}, page.statsCache);
+                        cache[queued.key] = {data: result.data, lastUpdated: Date.now()};
+                        page.statsCache = cache;
+                        page.applyStats(id, result.data);
                     }
                 }
     
                 if (!stillCurrent) {
-                    page.pendingStatsQueue = [];
                     return;
                 }
     
@@ -1574,17 +1666,6 @@ Item {
     
                 // The entire cycle has completed. Apply the remaining
                 // partial batch before scheduling the next cycle.
-                page.flushStatsUpdates();
-    
-                // Wait the full polling interval AFTER the cycle completes.
-                if (page.selectedServer &&
-                    page.selectedServer.url === server.url &&
-                    page.selectedResource === "" &&
-                    page.statsServer &&
-                    page.statsServer.url === server.url) {
-    
-                    listWideStatsTimer.start();
-                }
             }, unixSocketBridge);
         }
     }
@@ -1753,9 +1834,7 @@ Item {
             if (page.selectedResource === "Logs")
                 return;
         
-            if (page.selectedResource === "")
-                page.refreshContainers(false, false);
-            else
+            if (page.selectedResource !== "")
                 page.refreshCurrentResource();
         }
     }
@@ -1777,7 +1856,7 @@ Item {
 
     Timer {
         id: searchMetadataTimer
-        interval: 300
+        interval: 700
         repeat: false
         onTriggered: page.loadContainerSearchMetadata()
     }
@@ -1813,25 +1892,7 @@ Item {
         interval: page.listWideStatsInterval
         repeat: false
     
-        onTriggered: {
-            if (page.selectedServer &&
-                page.selectedResource === "")
-                page.queueContainerStats(page.selectedServer, page.containers);
-        }
-    }
-
-    // Refresh only the currently expanded container.
-    Timer {
-        id: expandedStatsTimer
-
-        interval: 5000
-        repeat: true
-
-        running: page.selectedServer !== null &&
-                 page.selectedResource === "" &&
-                 page.expandedId !== ""
-
-        onTriggered: page.queueExpandedContainerStats()
+        onTriggered: {}
     }
 
     Connections {
@@ -1947,7 +2008,6 @@ Item {
     Component.onDestruction: {
         statsRefreshTimer.stop();
         listWideStatsTimer.stop();
-        expandedStatsTimer.stop();
 
         page.pendingStatsQueue = [];
         page.statsUpdateBuffer = ({});

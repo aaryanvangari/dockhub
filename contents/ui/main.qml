@@ -78,6 +78,7 @@ PlasmoidItem {
         unixSocketBridge: root.sharedUnixSocketBridge
         sshTunnelManager: root.sharedSshTunnelManager
     }
+    property var dashboardController: page
 
     compactRepresentation: Components.Compact {
         statuses: root.compactBadgeStatuses
@@ -268,17 +269,35 @@ PlasmoidItem {
                     }
                 }
                 Item {
+                    id: containerArea
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    Column {
+                    anchors.fill: parent
                     ListView {
                         id: containerList
-                        anchors.fill: parent
+                        width: parent.width
+                        height: parent.height - (pagination.visible ? pagination.implicitHeight : 0)
                         clip: true
                         spacing: 2
                         model: page.filteredContainers
+                        function updatePageSize() {
+                            const firstItem = count > 0 ? itemAtIndex(0) : null;
+                            if (firstItem && firstItem.height > 0)
+                                page.setPageSize(height, firstItem.height);
+                        }
+                        onHeightChanged: Qt.callLater(updatePageSize)
+                        onWidthChanged: Qt.callLater(updatePageSize)
+                        onCountChanged: Qt.callLater(updatePageSize)
                         delegate: Item {
                             id: containerDelegate
                             required property var modelData
+                            readonly property var displayData: page.containerById(modelData.Id) || modelData
+                            Component.onCompleted: Qt.callLater(containerList.updatePageSize)
+                            onHeightChanged: {
+                                if (height > 0 && page.itemsPerPage === 1)
+                                    Qt.callLater(containerList.updatePageSize);
+                            }
                             width: ListView.view ? ListView.view.width : parent.width
                             implicitHeight: page.configuration.containerLayout === 1 ? modernItem.implicitHeight : standardItem.implicitHeight
                             height: implicitHeight
@@ -288,11 +307,11 @@ PlasmoidItem {
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 visible: page.configuration.containerLayout === 1
-                                modelData: containerDelegate.modelData
+                                modelData: containerDelegate.displayData
                                 controller: page
                                 clipboard: root.sharedClipboard
                                 shellLauncher: root.sharedContainerShellLauncher
-                                onClicked: page.openContainerDetail(containerDelegate.modelData)
+                                onClicked: page.openContainerDetail(containerDelegate.displayData)
                             }
                             Components.ContainerListItem {
                                 id: standardItem
@@ -300,13 +319,22 @@ PlasmoidItem {
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 visible: page.configuration.containerLayout !== 1
-                                modelData: containerDelegate.modelData
+                                modelData: containerDelegate.displayData
                                 controller: page
                                 clipboard: root.sharedClipboard
                                 shellLauncher: root.sharedContainerShellLauncher
-                                onClicked: page.openContainerDetail(containerDelegate.modelData)
+                                onClicked: page.openContainerDetail(containerDelegate.displayData)
                             }
                         }
+                    }
+                    Components.PaginationControl {
+                        id: pagination
+                        width: parent.width
+                        itemCount: dashboardController.filteredContainerCount
+                        page: dashboardController.currentPage
+                        pageSize: dashboardController.itemsPerPage
+                        onPageChange: requestedPage => dashboardController.goToPage(requestedPage)
+                    }
                     }
                     PlasmaComponents.Label {
                         anchors.centerIn: parent
