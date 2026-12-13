@@ -95,6 +95,7 @@ ColumnLayout {
                 id: row
             
                 required property var modelData
+                required property int index
             
                 width: ListView.view.width
                 implicitHeight: rowLoader.implicitHeight
