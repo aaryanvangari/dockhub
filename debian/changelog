@@ -1,3 +1,12 @@
+dockhub (4.0.0-1) unstable; urgency=medium
+
+  * Revamped pagination
+  * Paginated containers
+  * Extra information in containers list in modern layout
+  * Setting to select container layouts and extra details in modern layout
+  
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Fri, 14 Dec 2026 12:20:00 +0530
+
 dockhub (3.0.0-1) unstable; urgency=medium
 
   * Revamped Container List
