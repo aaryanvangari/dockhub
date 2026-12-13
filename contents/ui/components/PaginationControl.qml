@@ -15,6 +15,8 @@ RowLayout {
 
     readonly property int pageCount: pageSize > 0 ? Math.ceil(itemCount / pageSize) : 0
     readonly property int currentPage: Math.max(0, Math.min(page, pageCount - 1))
+    readonly property int visiblePageCount: Math.min(5, pageCount)
+    readonly property int firstVisiblePage: Math.max(0, Math.min(currentPage - 2, pageCount - visiblePageCount))
 
     visible: pageSize > 0 && itemCount > pageSize
     Layout.fillWidth: true
@@ -45,9 +47,18 @@ RowLayout {
         Accessible.name: Shared.Strings.previous
     }
 
-    PlasmaComponents.Label {
-        Layout.alignment: Qt.AlignRight
-        text: Shared.Strings.pageText(paginationControl.currentPage + 1, paginationControl.pageCount)
+    Repeater {
+        model: paginationControl.visiblePageCount
+
+        PlasmaComponents.ToolButton {
+            required property int index
+
+            text: String(paginationControl.firstVisiblePage + index + 1)
+            checkable: true
+            checked: paginationControl.firstVisiblePage + index === paginationControl.currentPage
+            Accessible.name: Shared.Strings.pageText(paginationControl.firstVisiblePage + index + 1, paginationControl.pageCount)
+            onClicked: paginationControl.pageChange(paginationControl.firstVisiblePage + index)
+        }
     }
 
     PlasmaComponents.ToolButton {
