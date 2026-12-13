@@ -168,7 +168,7 @@ QtObject {
     readonly property string loading: i18n("Loading")
     readonly property string found: i18n("found")
     readonly property string of: i18n("of")
-    readonly property string page: i18n("Page")
+    readonly property string showing: i18n("Showing")
     readonly property string more: i18n("More")
     readonly property string textSize: i18n("Text Size")
     readonly property string noServerStatistics: i18n("No server statistics available")
@@ -191,7 +191,10 @@ QtObject {
         return valueLabel(containersLabel, String(runningCount) + "/" + String(totalCount));
     }
     function pageText(current, total) {
-        return page + " " + String(current) + " " + of + " " + String(total);
+        return String(current) + " " + of + " " + String(total);
+    }
+    function pageInfo(current, total, currentPage, pageCount) {
+        return showing + " " + String(current) + " " + of + " " + String(total) + " items (Page "+currentPage+"/"+ pageCount +")";
     }
     function resourceName(resource) {
         switch (String(resource).toLowerCase()) {

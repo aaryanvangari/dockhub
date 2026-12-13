@@ -1,0 +1,48 @@
+import QtQuick
+import QtQuick.Layouts
+import "../shared" as Shared
+import "../IconNames.js" as IconNames
+import org.kde.plasma.components 3.0 as PlasmaComponents
+
+RowLayout {
+    id: paginationControl
+
+    property int itemCount: 0
+    property int page: 0
+    property int pageSize: 10
+    signal pageChange(int page)
+
+    readonly property int pageCount: pageSize > 0 ? Math.ceil(itemCount / pageSize) : 0
+    readonly property int currentPage: Math.max(0, Math.min(page, pageCount - 1))
+
+    visible: pageSize > 0 && itemCount > pageSize
+    Layout.fillWidth: true
+
+    PlasmaComponents.Label {
+        text: Shared.Strings.pageInfo(Math.min((paginationControl.currentPage + 1) * paginationControl.pageSize, paginationControl.itemCount), paginationControl.itemCount, paginationControl.currentPage + 1, paginationControl.pageCount)
+        opacity: 0.7
+        font.pixelSize: 10
+    }
+
+    Item {
+        Layout.fillWidth: true
+    }
+
+    PlasmaComponents.ToolButton {
+        icon.name: IconNames.back
+        enabled: paginationControl.currentPage > 0
+        onClicked: paginationControl.pageChange(paginationControl.currentPage - 1)
+        Accessible.name: Shared.Strings.previous
+    }
+
+    PlasmaComponents.Label {
+        text: Shared.Strings.pageText(paginationControl.currentPage + 1, paginationControl.pageCount)
+    }
+
+    PlasmaComponents.ToolButton {
+        icon.name: IconNames.next
+        enabled: paginationControl.currentPage < paginationControl.pageCount - 1
+        onClicked: paginationControl.pageChange(paginationControl.currentPage + 1)
+        Accessible.name: Shared.Strings.next
+    }
+}

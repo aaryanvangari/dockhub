@@ -12,6 +12,13 @@ ColumnLayout {
     property var clipboard
     property var shellLauncher
     property var unixSocketBridge
+    property real estimatedItemHeight: 64
+    readonly property int itemsPerPage: Math.max(1, Math.floor(resourceList.height / Math.max(1, estimatedItemHeight)))
+    onItemsPerPageChanged: {
+        const pageCount = Math.ceil(controller.resourceItems.length / itemsPerPage);
+        if (pageCount > 0 && controller.resourcePage >= pageCount)
+            controller.resourcePage = pageCount - 1;
+    }
     Layout.fillWidth: true
     Layout.fillHeight: true
     visible: controller.selectedServer !== null &&
@@ -77,12 +84,13 @@ ColumnLayout {
             verticalAlignment: Text.AlignVCenter
         }
         ListView {
+            id: resourceList
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: controller.resourceItems.length > 0
             clip: true
             spacing: 0
-            model: controller.resourceItems.slice(controller.resourcePage * controller.resourcePageSize, (controller.resourcePage + 1) * controller.resourcePageSize)
+            model: controller.resourceItems.slice(controller.resourcePage * resourcePage.itemsPerPage, (controller.resourcePage + 1) * resourcePage.itemsPerPage)
             delegate: Item {
                 id: row
             
@@ -90,6 +98,11 @@ ColumnLayout {
             
                 width: ListView.view.width
                 implicitHeight: rowLoader.implicitHeight
+
+                onImplicitHeightChanged: {
+                    if (controller.resourcePage === 0 && index === 0 && implicitHeight > 0)
+                        resourcePage.estimatedItemHeight = implicitHeight;
+                }
             
                 Loader {
                     id: rowLoader
@@ -226,30 +239,12 @@ ColumnLayout {
                 }
             }
         }
-        RowLayout {
-            visible: !controller.resourceLoading && controller.resourceItems.length > controller.resourcePageSize
-            Layout.fillWidth: true
-            PlasmaComponents.ToolButton {
-                text: Shared.Strings.previous
-                icon.name: IconNames.back
-                enabled: controller.resourcePage > 0
-                onClicked: --controller.resourcePage
-            }
-            Item {
-                Layout.fillWidth: true
-            }
-            PlasmaComponents.Label {
-                text: Shared.Strings.pageText(controller.resourcePage + 1, Math.ceil(controller.resourceItems.length / controller.resourcePageSize))
-            }
-            Item {
-                Layout.fillWidth: true
-            }
-            PlasmaComponents.ToolButton {
-                text: Shared.Strings.next
-                icon.name: IconNames.next
-                enabled: (controller.resourcePage + 1) * controller.resourcePageSize < controller.resourceItems.length
-                onClicked: ++controller.resourcePage
-            }
+        PaginationControl {
+            itemCount: controller.resourceItems.length
+            page: controller.resourcePage
+            pageSize: resourcePage.itemsPerPage
+            visible: !controller.resourceLoading && itemCount > pageSize
+            onPageChange: newPage => controller.resourcePage = newPage
         }
     }
 }
