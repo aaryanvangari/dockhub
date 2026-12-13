@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../shared" as Shared
 import "../IconNames.js" as IconNames
+import QtQuick.Controls as QQC2
 import org.kde.plasma.components 3.0 as PlasmaComponents
 
 RowLayout {
@@ -33,6 +34,8 @@ RowLayout {
         enabled: paginationControl.currentPage > 0
         onClicked: paginationControl.pageChange(0)
         Accessible.name: Shared.Strings.firstPage
+        QQC2.ToolTip.text: Shared.Strings.firstPage
+        QQC2.ToolTip.visible: hovered && paginationControl.currentPage > 0
     }
 
     PlasmaComponents.ToolButton {
@@ -59,5 +62,7 @@ RowLayout {
         enabled: paginationControl.currentPage < paginationControl.pageCount - 1
         onClicked: paginationControl.pageChange(paginationControl.pageCount - 1)
         Accessible.name: Shared.Strings.lastPage
+        QQC2.ToolTip.text: Shared.Strings.lastPage
+        QQC2.ToolTip.visible: hovered && paginationControl.currentPage < paginationControl.pageCount - 1
     }
 }
