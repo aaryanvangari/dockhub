@@ -29,6 +29,13 @@ RowLayout {
     }
 
     PlasmaComponents.ToolButton {
+        icon.name: IconNames.firstPage
+        enabled: paginationControl.currentPage > 0
+        onClicked: paginationControl.pageChange(0)
+        Accessible.name: Shared.Strings.firstPage
+    }
+
+    PlasmaComponents.ToolButton {
         icon.name: IconNames.back
         enabled: paginationControl.currentPage > 0
         onClicked: paginationControl.pageChange(paginationControl.currentPage - 1)
@@ -36,6 +43,7 @@ RowLayout {
     }
 
     PlasmaComponents.Label {
+        Layout.alignment: Qt.AlignRight
         text: Shared.Strings.pageText(paginationControl.currentPage + 1, paginationControl.pageCount)
     }
 
@@ -44,5 +52,12 @@ RowLayout {
         enabled: paginationControl.currentPage < paginationControl.pageCount - 1
         onClicked: paginationControl.pageChange(paginationControl.currentPage + 1)
         Accessible.name: Shared.Strings.next
+    }
+
+    PlasmaComponents.ToolButton {
+        icon.name: IconNames.lastPage
+        enabled: paginationControl.currentPage < paginationControl.pageCount - 1
+        onClicked: paginationControl.pageChange(paginationControl.pageCount - 1)
+        Accessible.name: Shared.Strings.lastPage
     }
 }

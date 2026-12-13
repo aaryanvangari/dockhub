@@ -100,6 +100,8 @@ QtObject {
     readonly property string yes: i18n("Yes")
     readonly property string previous: i18n("Previous")
     readonly property string next: i18n("Next")
+    readonly property string firstPage: i18n("First page")
+    readonly property string lastPage: i18n("Last page")
     readonly property string copyFullImageId: i18n("Copy full image ID")
     readonly property string copyNetworkName: i18n("Copy network name")
     readonly property string loadingImageDetails: i18n("Loading image details…")
