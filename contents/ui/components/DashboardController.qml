@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../shared" as Shared
 import "../DockerApi.js" as DockerApi
+import "../Glances.js" as Glances
 import "ContainerData.js" as ContainerData
 
 Item {
@@ -15,6 +16,7 @@ Item {
     property var sshTunnelManager
 
     property var servers: []
+    property var glancesDataByServer: ({})
     property var selectedServer: null
     property string selectedResource: ""
     property var selectedResourceItem: null
@@ -121,10 +123,12 @@ Item {
                     sshUser: c.sshUser || "",
                     sshIdentityFile: c.sshIdentityFile || "",
                     sshSocketPath: c.sshSocketPath || "",
-    
+                    glancesEnabled: s.glancesEnabled === true,
+                    glancesUrl: String(s.glancesUrl || "").replace(/\/+$/, ""),
+
                     connectionReady: connType !== "ssh",
                     connectionError: "",
-    
+
                     online: false,
                     running: 0,
                     containers: 0,
@@ -144,8 +148,23 @@ Item {
                     minApiVersion: "—"
                 });
             }
-    
+
             page.servers = loadedServers;
+            const glancesStates = ({});
+            for (let i = 0; i < loadedServers.length; ++i) {
+                const server = loadedServers[i];
+                glancesStates[server.serverId] = {
+                    enabled: server.glancesEnabled,
+                    status: server.glancesEnabled ? "connecting" : "disabled",
+                    cpu: { percent: null },
+                    memory: { total: null, used: null, available: null, percent: null },
+                    load: { min1: null, min5: null, min15: null },
+                    logicalCpuCount: null,
+                    lastUpdated: null,
+                    error: ""
+                };
+            }
+            page.glancesDataByServer = glancesStates;
     
             // Start SSH tunnels after the server list has been populated.
             for (let i = 0; i < loadedServers.length; ++i) {
@@ -174,10 +193,12 @@ Item {
             // HTTP and socket servers can be refreshed immediately.
             // SSH servers will be refreshed when their tunnels are ready.
             page.refreshDashboard();
+            page.refreshAllGlances();
             page.refreshTooltipData();
     
         } catch (e) {
             page.servers = [];
+            page.glancesDataByServer = ({});
             page.errorText = Shared.Strings.couldNotReadSavedServerSettings;
             console.error("[DockHub] Could not load servers:", e);
         }
@@ -236,6 +257,115 @@ Item {
 
         copy[index] = Object.assign({}, copy[index], values);
         page.servers = copy;
+    }
+
+    function updateGlancesServer(serverId, values) {
+        const server = page.servers.find(function(item) { return item.serverId === serverId; });
+        if (!server || !server.glancesEnabled)
+            return;
+        const states = Object.assign({}, page.glancesDataByServer);
+        states[serverId] = Object.assign({}, states[serverId], values);
+        page.glancesDataByServer = states;
+    }
+
+    function glancesStateFor(serverId) {
+        return page.glancesDataByServer[serverId] || {
+            status: "disabled",
+            cpu: { percent: null },
+            memory: { total: null, used: null, available: null, percent: null },
+            load: { min1: null, min5: null, min15: null },
+            logicalCpuCount: null,
+            error: ""
+        };
+    }
+
+    function currentGlancesServer(serverId, glancesUrl) {
+        const server = page.servers.find(function(item) { return item.serverId === serverId; });
+        return server && server.glancesEnabled && server.glancesUrl === glancesUrl ? server : null;
+    }
+
+    function refreshGlances(serverId) {
+        const server = page.servers.find(function(item) { return item.serverId === serverId; });
+        if (!server || !server.glancesEnabled)
+            return;
+        if (!server.glancesUrl) {
+            page.updateGlancesServer(serverId, { status: "error", error: Shared.Strings.glancesUrlRequired });
+            return;
+        }
+        let successes = 0;
+        let failures = 0;
+        let lastError = "";
+        const completed = function(result) {
+            if (result.success) successes++;
+            else {
+                failures++;
+                lastError = Shared.Strings.glancesConnectionFailed;
+            }
+            if (successes > 0)
+                page.updateGlancesServer(serverId, { status: "connected", error: "", lastUpdated: Date.now() });
+            else if (failures === 3)
+                page.updateGlancesServer(serverId, { status: "disconnected", error: lastError });
+        };
+        Glances.getCpu(server.glancesUrl, function(result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl)) return;
+            let values = {};
+            if (result.success && result.data) {
+                const cpu = result.data;
+                const percent = cpu.total !== undefined ? cpu.total : (cpu.cpu_percent !== undefined ? cpu.cpu_percent : cpu.percent);
+                if (percent !== undefined && percent !== null && isFinite(Number(percent))) values.percent = Number(percent);
+                const count = cpu.cpucore !== undefined ? cpu.cpucore : (cpu.logical_cpu !== undefined ? cpu.logical_cpu : (cpu.cpu_count !== undefined ? cpu.cpu_count : cpu.cpu_number));
+                if (count !== undefined && count !== null && isFinite(Number(count))) values.logicalCpuCount = Number(count);
+                if (Object.keys(values).length) {
+                    const update = { cpu: Object.assign({}, page.glancesStateFor(serverId).cpu, values) };
+                    if (values.logicalCpuCount !== undefined) update.logicalCpuCount = values.logicalCpuCount;
+                    page.updateGlancesServer(serverId, update);
+                }
+            }
+            completed(result);
+        });
+        Glances.getMemory(server.glancesUrl, function(result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl)) return;
+            if (result.success && result.data) {
+                const m = result.data;
+                const current = page.glancesStateFor(serverId).memory;
+                const values = {};
+                ["total", "used", "available", "percent"].forEach(function(key) {
+                    if (m[key] !== undefined && m[key] !== null && isFinite(Number(m[key]))) values[key] = Number(m[key]);
+                });
+                if (values.used === undefined && values.total !== undefined && values.available !== undefined)
+                    values.used = values.total - values.available;
+                if (values.percent === undefined && values.total > 0 && values.available !== undefined) values.percent = (values.total - values.available) * 100 / values.total;
+                if (Object.keys(values).length) page.updateGlancesServer(serverId, { memory: Object.assign({}, current, values) });
+            }
+            completed(result);
+        });
+        Glances.getLoad(server.glancesUrl, function(result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl)) return;
+            if (result.success && result.data) {
+                const d = result.data;
+                const load = {};
+                [["min1", "min1"], ["min5", "min5"], ["min15", "min15"]].forEach(function(pair) {
+                    const value = d[pair[0]] !== undefined ? d[pair[0]] : d[pair[1]];
+                    if (value !== undefined && value !== null && isFinite(Number(value))) load[pair[0]] = Number(value);
+                });
+                // Glances may expose the values under minute labels.
+                ["min1", "min5", "min15"].forEach(function(key) {
+                    const alias = d[key.replace("min", "") + "m"];
+                    if (load[key] === undefined && alias !== undefined && alias !== null && isFinite(Number(alias))) load[key] = Number(alias);
+                });
+                const update = {};
+                if (Object.keys(load).length) update.load = Object.assign({}, page.glancesStateFor(serverId).load, load);
+                const cpuCount = d.cpucore;
+                if (cpuCount !== undefined && cpuCount !== null && isFinite(Number(cpuCount))) update.logicalCpuCount = Number(cpuCount);
+                if (Object.keys(update).length) page.updateGlancesServer(serverId, update);
+            }
+            completed(result);
+        });
+    }
+
+    function refreshAllGlances() {
+        for (let i = 0; i < page.servers.length; ++i)
+            if (page.servers[i].glancesEnabled) page.refreshGlances(page.servers[i].serverId);
     }
 
     function mergeResourceItems(resource, incomingItems, previousItems) {
@@ -562,6 +692,7 @@ Item {
             return;
         }
         selectedServer = server;
+        if (server.glancesEnabled) page.refreshGlances(server.serverId);
         logsContainerId = "";
         logsContainerName = "";
         selectedResource = "";
@@ -1844,6 +1975,13 @@ Item {
         running: page.selectedServer === null
         repeat: true
         onTriggered: page.refreshDashboard()
+    }
+
+    Timer {
+        interval: 5000
+        running: true
+        repeat: true
+        onTriggered: page.refreshAllGlances()
     }
 
     // Refresh container counts independently from the less frequent server overview.

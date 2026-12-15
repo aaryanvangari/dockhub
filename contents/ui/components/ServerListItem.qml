@@ -23,6 +23,17 @@ QQC2.ItemDelegate {
     onClicked: controller.openServer(modelData)
 
     Component {
+        id: glancesLayoutComponent
+        Components.GlancesLayout {
+            visible: delegateRoot.modelData.glancesEnabled
+            glancesData: delegateRoot.controller.glancesDataByServer[delegateRoot.modelData.serverId]
+            server: delegateRoot.modelData
+            showImages: Plasmoid.configuration.showServerImages
+            showVolumes: Plasmoid.configuration.showServerVolumes
+        }
+    }
+
+    Component {
         id: iconsLayoutComponent
         Components.IconsLayout {
             modelData: delegateRoot.modelData
@@ -89,6 +100,11 @@ QQC2.ItemDelegate {
                         return iconsLayoutComponent;
                     }
                 }
+            }
+
+            Loader {
+                Layout.fillWidth: true
+                sourceComponent: modelData.glancesEnabled ? glancesLayoutComponent : iconsLayoutComponent
             }
 
             PlasmaComponents.Label {

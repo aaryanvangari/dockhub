@@ -6,6 +6,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.plasma.configuration
 import org.kde.kirigami as Kirigami
+import "../shared" as Shared
 
 Kirigami.ScrollablePage {
     id: rootPage
@@ -128,7 +129,9 @@ Kirigami.ScrollablePage {
                     sshPort: Number((connEntries[i] || {}).sshPort) || 22,
                     sshUser: (connEntries[i] || {}).sshUser || "",
                     sshIdentityFile: (connEntries[i] || {}).sshIdentityFile || "",
-                    sshSocketPath: (connEntries[i] || {}).sshSocketPath || ""
+                    sshSocketPath: (connEntries[i] || {}).sshSocketPath || "",
+                    glancesEnabled: (serverEntries[i] || {}).glancesEnabled === true,
+                    glancesUrl: (serverEntries[i] || {}).glancesUrl || ""
                 });
             }
         } catch (e) {
@@ -146,7 +149,9 @@ Kirigami.ScrollablePage {
             serverEntries.push({
                 name: entry.name,
                 host: entry.host,
-                enabled: entry.active
+                enabled: entry.active,
+                glancesEnabled: entry.glancesEnabled,
+                glancesUrl: String(entry.glancesUrl || "").replace(/\/+$/, "")
             });
 
             connEntries.push({
@@ -187,6 +192,8 @@ Kirigami.ScrollablePage {
             required property string sshUser
             required property string sshIdentityFile
             required property string sshSocketPath
+            required property bool glancesEnabled
+            required property string glancesUrl
 
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
@@ -426,6 +433,44 @@ Kirigami.ScrollablePage {
                 }
             }
             
+            // Common server controls.
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                text: Shared.Strings.glances
+                level: 3
+            }
+
+            QQC2.CheckBox {
+                text: Shared.Strings.enableGlances
+                checked: serverDelegate.glancesEnabled
+                onToggled: {
+                    serversModel.setProperty(serverDelegate.index, "glancesEnabled", checked);
+                    rootPage.saveServers();
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+                QQC2.Label { text: Shared.Strings.glancesUrl }
+                QQC2.TextField {
+                    Layout.fillWidth: true
+                    enabled: serverDelegate.glancesEnabled
+                    placeholderText: "http://host:61208"
+                    text: serverDelegate.glancesUrl
+                    inputMethodHints: Qt.ImhUrlCharactersOnly
+                    onTextEdited: {
+                        serversModel.setProperty(serverDelegate.index, "glancesUrl", text);
+                        rootPage.saveServers();
+                    }
+                }
+                QQC2.Label {
+                    visible: serverDelegate.glancesEnabled && serverDelegate.glancesUrl.trim() === ""
+                    text: Shared.Strings.glancesUrlRequired
+                    color: Kirigami.Theme.negativeTextColor
+                }
+            }
+
             // Common server controls.
             RowLayout {
                 Layout.fillWidth: true
