@@ -6,8 +6,10 @@ DockHub uses a layered architecture with four distinct tiers:
 
 1. **Presentation Layer** — QML UI components
 2. **JavaScript API Layer** — DockerApi.js and DockerLogParser.js
-3. **C++ Communication Layer** — UnixSocketBridge and DockerClient
+3. **C++ Communication Layer** — UnixSocketBridge, SshTunnelManager, and ContainerShellLauncher
 4. **Docker Engine API Layer** — Docker HTTP API and Unix sockets
+
+> **Note:** This document is a high-level architecture reference. For detailed architecture explanations, build instructions, code style, and development workflow, see [DEVELOPMENT.md](./DEVELOPMENT.md).
 
 ## 1. Presentation Layer (QML)
 
@@ -22,15 +24,35 @@ Responsibilities:
 - Handle user interactions (click, expand/collapse, log streaming, container actions).
 - Display server configuration and settings.
 - Manage real-time log viewing with auto-follow scrolling.
+- Provide full-page detail navigation for resources (replacing inline expand/collapse).
+- Render compact server badges and floating tooltips.
+
+### New Component Layer
+
+The recent update introduced a layer of reusable visual primitives:
+
+| Component               | Purpose                                                             |
+| ----------------------- | ------------------------------------------------------------------- |
+| `Tag.qml`               | Generic rounded badge (text, foreground/background color)           |
+| `UsageTag.qml`          | Extends `Tag` — shows "Used"/"Unused" with configurable colors      |
+| `Compact.qml`           | Server icon count badge overlay in the plasmoid title bar           |
+| `Tooltip.qml`           | Floating tooltip showing server status counts                       |
+| `DetailScrollBar.qml`   | Auto-hiding scrollbar with 700ms fade-out animation                 |
+| `PaginationControl.qml` | Full-featured pagination widget (first/prev/next/last, page window) |
+
+### Detail Navigation
+
+Resource list items (ImageListItem, NetworkListItem, StackListItem, VolumeListItem) now emit a `clicked()` signal instead of rendering inline detail. The parent `ResourceItemsPage` routes clicks to dedicated detail Flickable components (`ImageDetail`, `NetworkDetail`, `StackDetail`, `VolumeDetail`), each a self-contained Flickable with collapsible sections. The old `ContainerListItem` was refactored to delegate detail presentation to the controller, while `ContainerListItemModern.qml` provides a single-row compact container overview.
 
 Key UI Components:
 
-- **DashboardController** — Central backend managing all data fetching, caching, stats polling, log streaming, search filtering, and navigation logic.
+- **DashboardController** — Central backend managing all data fetching, caching, stats polling, log streaming, search filtering, detail navigation, tooltip data, and compact badge rendering.
 - **ServerListItem / ServerOverviewMetric / ServerMetric / ContainerSummaryMetric** — Server display widgets.
-- **ContainerListItem / ContainerDetail / ContainerLogsPage** — Container display, expansion, and log streaming.
-- **ImageListItem / NetworkListItem / VolumeListItem / StackListItem** — Resource detail views.
+- **ContainerListItem / ContainerListItemModern / ContainerDetail / ContainerLogsPage** — Container display, modern layout, detail pages, and log streaming.
+- **ImageListItem / ImageDetail / NetworkListItem / NetworkDetail / VolumeListItem / VolumeDetail / StackListItem / StackDetail** — Resource list items and their full-page detail pages.
 - **LegendCard / ServerLegend / DisclosureHeader / EventListItem** — Helper and overview widgets.
-- **ResourceItemsPage** — Paginated resource list dispatching to type-specific components.
+- **ResourceItemsPage** — Paginated resource list with detail navigation and pagination control.
+- **ConfigGeneral / ConfigColors / ConfigServers** — Configuration pages shared with the Plasma config model.
 
 QML must not implement Docker HTTP communication directly.
 
@@ -80,6 +102,8 @@ Supported Stream Modes:
 
 ## 3. C++ Communication Layer
 
+### `UnixSocketBridge`
+
 The `UnixSocketBridge` exposes a small, QML-friendly surface (three request-initiation methods and one stop method) backed by three distinct code paths:
 
 1. **One-shot Unix-socket HTTP** (`sendHttpRequest`) — request/response over `QLocalSocket` with full HTTP parsing.
@@ -88,13 +112,14 @@ The `UnixSocketBridge` exposes a small, QML-friendly surface (three request-init
 
 All three paths funnel completion into the same `streamingData`/`streamingFinished` (or `requestFinished` for one-shot) signal contract, so the QML layer has a single way to observe results regardless of transport.
 
-
 ## Files
 
-| File | Role |
-|---|---|
-| `src/UnixSocketBridge.h` | Public header declaring the `UnixSocketBridge` QObject, its QML-exposed API, signals, and member state. |
-| `src/UnixSocketBridge.cpp` | Implementation: HTTP request construction, header/body parsing, chunked-transfer decoding, Unix-socket streaming state machine, and HTTP(S) streaming via `QNetworkAccessManager`. |
+| File                             | Role                                                                                                                                                                               |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/UnixSocketBridge.h`         | Public header declaring the `UnixSocketBridge` QObject, its QML-exposed API, signals, and member state.                                                                            |
+| `src/UnixSocketBridge.cpp`       | Implementation: HTTP request construction, header/body parsing, chunked-transfer decoding, Unix-socket streaming state machine, and HTTP(S) streaming via `QNetworkAccessManager`. |
+| `src/ContainerShellLauncher.h`   | Public header declaring the `ContainerShellLauncher` QObject, its QML-exposed API, and signals.                                                                                    |     |
+| `src/ContainerShellLauncher.cpp` | Implementation: terminal program parsing, SSH/HTTP/socket connection orchestration for `docker exec` sessions.                                                                     |
 
 ## `UnixSocketBridge` Class
 
@@ -122,6 +147,7 @@ A `QObject` subclass (registered as a QML element via `QML_ELEMENT`) that acts a
 ## Internal / Helper Types
 
 ### `StreamingRequestState` (defined in the `.cpp`)
+
 Per-request state object for Unix-socket streaming:
 
 - Owns a `QLocalSocket`, a one-shot connection `QTimer`, and header/body buffers.
@@ -131,6 +157,7 @@ Per-request state object for Unix-socket streaming:
 - Accumulates error-response bodies in `errorBody` for bounded error reporting.
 
 ### Free helpers (anonymous namespace)
+
 - `failure(message, status)` — builds a standardized `QVariantMap` failure result.
 - `jsonValueToVariant(value)` — recursively converts `QJsonValue` to `QVariant`.
 - `headerValue(headers, name)` — case-insensitive lookup of an HTTP header.
@@ -150,10 +177,10 @@ Per-request state object for Unix-socket streaming:
 - **Chunked decoding**: Both one-shot and streaming paths implement RFC 7230 chunked transfer decoding. The streaming decoder is an incremental state machine driven by `QLocalSocket::readyRead`, emitting decoded chunks via `streamingData` as they arrive.
 - **Response completion**: For one-shot requests, completion is detected either by a terminal zero chunk (chunked) or by reaching `Content-Length`. For streaming requests, close-delimited, `Content-Length`-delimited, and chunked responses are all handled.
 - **HTTP/HTTPS log streaming**: `startHttpStreamingRequest` uses `QNetworkAccessManager::get` with `Accept: application/vnd.docker.raw-stream`. A `StreamState` struct (held in a `QSharedPointer`) tracks whether the response has been accepted (2xx) and bounds error bodies.
-- **Lifecycle safety**: State objects are removed from the active-request maps *before* emitting the completion signal, so QML handlers that call `stopStreamingRequest` synchronously are safe. All state objects use `deleteLater()` for deferred cleanup.
+- **Lifecycle safety**: State objects are removed from the active-request maps _before_ emitting the completion signal, so QML handlers that call `stopStreamingRequest` synchronously are safe. All state objects use `deleteLater()` for deferred cleanup.
 - **Reusing request IDs**: Calling `startStreamingRequest` or `startHttpStreamingRequest` with an existing ID cancels and replaces the previous stream for that ID.
 
-### DockerClient (JavaScript)
+### `DockerClient` (JavaScript)
 
 Location: Referenced in `contents/ui`.
 
@@ -162,6 +189,7 @@ Responsibilities:
 - Manage Docker server connections.
 - Handle HTTP requests for remote Docker API endpoints.
 - Convert Docker responses into application data.
+- Note: `removeContainer` now accepts an optional `force` (Boolean) parameter that passes `?force=true` to the Docker API.
 
 ## 4. Docker Engine API Layer
 
@@ -197,6 +225,38 @@ Example: Streaming container logs.
 4. `DockerLogParser.js` decodes 8-byte multiplex headers to separate stdout/stderr.
 5. Decoded log data flows back to QML for display.
 
+### `ContainerShellLauncher` (new)
+
+A `QObject` subclass registered as a QML element under `OpenSquares.DockHub` that orchestrates interactive terminal sessions into containers.
+
+**QML-exposed API:**
+
+- `bool open(containerId, serverMap, terminalProgram)` — Launches the configured terminal emulator with an appropriate `docker exec` command based on connection type.
+
+**Connection-type-specific behavior:**
+
+| Connection Type | Mechanism                                                                                                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `socket`        | `QProcess::startDetached(terminal, [..., "docker", "exec", "-it", containerId, "bash"                                                                                                                           | "/bin/bash" | "sh"])` |
+| `http` (proxy)  | Sends a 403-probe (malformed POST to `/containers/{id}/exec`); if the proxy returns 400 (Docker rejected the JSON), launches the terminal. A 403 means authorization is blocked — the terminal is not launched. |
+| `ssh` (tunnel)  | Builds `ssh -t` with identity file resolution, runs `docker exec` over the tunnel.                                                                                                                              |
+
+**Shell selection command:**
+
+The launcher uses a helper shell function (`docker_cli`) that checks the `DOCKHUB_DOCKER_HOST` environment variable for proxy connections, falling back to `docker` directly. It attempts `bash`, then `/bin/bash`, then `sh` in sequence.
+
+**Error reporting:**
+
+Emits `shellError(int httpStatus, QString message)` on failure (e.g., proxy 403, terminal cannot start, SSH host unreachable).
+
+### Detail Navigation Flow
+
+1. User clicks a resource list item (`ImageListItem`, `NetworkListItem`, etc.).
+2. The item emits `clicked()` with `modelData`.
+3. `DashboardController.openResourceDetail(modelData)` sets `selectedResourceItem` and `detailKind`.
+4. `ResourceItemsPage` detects `detailKind !== ""` and hides the list, showing the appropriate detail Flickable.
+5. Clicking a back arrow or closing the detail resets `detailKind` to `""`, restoring the list.
+
 ## 6. Connection Responsibilities
 
 Remote Docker servers:
@@ -208,7 +268,31 @@ Local Docker servers:
 
 - Unix domain socket via `QLocalSocket`.
 
-## 7. Important Design Constraints
+## 7. Configuration Layer (KCFG + QML Config Pages)
+
+DockHub's configuration schema (`main.xml`) was expanded from 12 entries to 30+ entries:
+
+| Entry                                          | Type                                                                  | Purpose |
+| ---------------------------------------------- | --------------------------------------------------------------------- | ------- |
+| `containerLayout` (Int)                        | Replaces the old `compactLayout` (Bool). `0` = Standard, `1` = Modern |
+| `showDetailedMetadataRow` (Bool)               | Toggle metadata row in container list items                           |
+| `terminalProgram` (String)                     | Terminal emulator command for shell access (default `konsole`)        |
+| `tooltipRefreshInterval` (Int)                 | Tooltip auto-refresh period in seconds                                |
+| `showCompactBadge` (Bool)                      | Enable/disable the server icon count badge                            |
+| `compactBadgeFontSize` (Int)                   | Badge text font size                                                  |
+| `compactBadgeStat1/2/3` (String + Bool)        | Configurable badge stat slots                                         |
+| `statusRunningLight/Dark` (String)             | Container running status colors                                       |
+| `statusStoppedLight/Dark` (String)             | Container stopped status colors                                       |
+| `statusPausedLight/Dark` (String)              | Container paused status colors                                        |
+| `statusRestartingLight/Dark` (String)          | Container restarting status colors                                    |
+| `statusFailedLight/Dark` (String)              | Container failed status colors                                        |
+| `usageUsedColor` / `usageUnusedColor` (String) | Usage tag colors                                                      |
+
+The `ConfigColors.qml` page provides color pickers for these entries. The `ConfigGeneral.qml` page consolidates the non-color settings and references the color properties.
+
+> **Migration risk:** The old `compactLayout` Bool entry is replaced by `containerLayout` Int. Existing configurations without `containerLayout` will default to `0` (Standard layout). Old configurations without color entries will fall back to hardcoded theme colors.
+
+## 8. Important Design Constraints
 
 - Multiple servers must work independently.
 - Connection handling must remain isolated.
@@ -217,3 +301,19 @@ Local Docker servers:
 - Log streams must handle multiplexed stdout/stderr correctly.
 - Chunked transfer decoding must follow RFC 7230 for streaming responses.
 - All streaming state must be safe for synchronous cancellation.
+
+## 9. New Component Responsibility Map
+
+| Component                       | Role                                                                          |
+| ------------------------------- | ----------------------------------------------------------------------------- |
+| `ContainerShellLauncher` (C++)  | Terminal exec session orchestrator for containers across all connection types |
+| `ContainerListItemModern` (QML) | Single-row modern container overview layout                                   |
+| `ImageDetail` (QML)             | Full-screen image detail with labels, environment, layers, history            |
+| `NetworkDetail` (QML)           | Full-screen network detail with IPAM and attached containers                  |
+| `StackDetail` (QML)             | Full-screen stack detail with container list                                  |
+| `VolumeDetail` (QML)            | Full-screen volume detail with mountpoint and attached containers             |
+| `DetailScrollBar` (QML)         | Auto-hiding vertical scrollbar (700ms fade-out)                               |
+| `PaginationControl` (QML)       | Reusable pagination widget                                                    |
+| `Tag` / `UsageTag` (QML)        | Rounded badge primitives                                                      |
+| `Compact` / `Tooltip` (QML)     | Server icon badge and floating statistics tooltip                             |
+| `ConfigColors` (QML)            | Dedicated color configuration page                                            |

@@ -48,7 +48,9 @@
 ### Container Actions
 
 - Start, stop, restart, pause and unpause containers.
+- Force-remove containers (equivalent to `docker rm -f`).
 - Stream and view real-time container logs.
+- Open an interactive terminal session into a running container via the configured terminal emulator.
 - Copy container IDs, names, port mappings and volume mappings to the clipboard.
 - Search containers by name, image, port or IP address.
 
@@ -62,17 +64,23 @@
 ### Layouts
 
 - Servers list with layouts like `2 Columns`, `3 Columns` and `Icons`.
-- Containers can have comfortable or compact layout
+- Containers can use a modern single-row overview layout or the standard expanded layout.
+- Resource detail pages replace inline expand/collapse with dedicated full-screen Flickable views.
 
 ### Customization
 
 - Configure the dashboard refresh interval.
 - Choose which metrics appear in server overview cards.
 - Configure the resource usage statistics refresh interval.
-- Configure server layout with options `2 Columns`, `3 Columns` and `Overview`
-- Configure compact layout for containers overview.
+- Configure server layout with options `2 Columns`, `3 Columns` and `Icons`.
+- Choose between the standard and modern container layout.
+- Toggle detailed metadata rows in container list items.
 - Select which resource pages to display, including stacks, images, networks, volumes and events.
-- Configure log font size for the real-time log viewer.
+- Configure log font size via a slider in the log viewer.
+- Configure a custom terminal program for interactive shell access.
+- Configure a tooltip auto-refresh interval for server statistics.
+- Customize compact badge visibility, font size, and stat slots.
+- Customize container status indicator colors (Light/Dark) and usage tag colors.
 
 ## Download and Installation
 
@@ -93,6 +101,10 @@ sudo apt install ./dockhub_*_amd64.deb
 ```
 
 After installation, open Plasma's widget browser, search for **DockHub**, and add it to your desktop or panel.
+
+### Build from Source
+
+For development builds, see [DEVELOPMENT.md](./DEVELOPMENT.md) for build instructions.
 
 ## Docker Connection Methods
 
@@ -160,9 +172,15 @@ To configure this connection type:
 
 The SSH tunnel is managed by the native C++ component (`SshTunnelManager`), which runs OpenSSH with `BatchMode=yes`, `ExitOnForwardFailure=yes`, and health checks via `ServerAliveInterval`.
 
-## Future Connection Methods
+### 5. Container Shell Access
 
-A dedicated DockHub Agent is not currently supported. It may be considered in future releases based on user requirements.
+DockHub can open an interactive terminal session into a running container from the container list item. It supports all three connection types:
+
+- **Socket connections:** Launches the configured terminal emulator with `docker exec` to enter the container.
+- **HTTP proxy connections:** Performs a 403-probe to verify proxy authorization before launching the terminal.
+- **SSH tunnel connections:** Establishes the SSH tunnel and launches the terminal emulator with `ssh -t` forwarding the `docker exec` command.
+
+The shell selection command attempts to enter a Bash shell first, falling back to `/bin/bash`, then to `sh`. Users configure the terminal program (defaulting to `konsole`) through the General settings.
 
 ## Requirements
 
@@ -249,20 +267,32 @@ Copying only the `contents` directory is not sufficient when the native plugin h
 - **Server List:** View configured Docker servers, connection status and quick statistics.
 - **Container List:** Browse containers and their resource statistics.
 - **Resource Pages:** Explore the available Docker resources, including stacks, images, networks, volumes and events.
+- **Resource Detail Pages:** Click any resource list item to open a full-screen detail view.
 - **Container Actions:** Perform supported container operations directly from the applet.
+- **Container Shell Access:** Open an interactive terminal session into a running container from its list item.
 
 ## Configuration Options
 
 ### General Settings
 
 - **Refresh Dashboard Every:** Configure the dashboard refresh interval.
+- **Terminal Program:** The terminal emulator command used for container shell access (default: `konsole`).
 - **Refresh Usage Every:** Configure how frequently resource usage statistics are updated.
-- **Server Layouts:** Choose the layout for the servers list (`2 Columns`, `3 Columns`, `Overview`).
+- **Container Layout:** Choose between `Standard` (expanded) and `Modern` (single-row) container layout.
+- **Show Detailed Metadata Row:** Toggle a metadata row (uptime, ports, mounts) in container list items.
+- **Large Server Stats Refresh Interval:** Configure how frequently detailed server statistics are updated.
+- **Server Layouts:** Choose the layout for the servers list (`Icons`, `2 Columns`, `3 Columns`).
 - **Server Overview Refresh Interval:** Configure the refresh interval for server overview information.
 - **Show Server Images:** Control whether image information is displayed.
 - **Show Server Volumes:** Control whether volume information is displayed.
-- **Compact Layout:** Toggle compact layout for containers overview.
-- **Logs Font Size:** Choose the logs page font size.
+- **Tooltip Refresh Every:** Configure the tooltip auto-refresh interval for server statistics.
+- **Compact Badge:** Toggle and customize the server icon count badge (font size, stat slots).
+- **Log Font Size:** Choose the log viewer font size.
+
+### Colors Settings
+
+- **Status Colors:** Customize the Light and Dark theme colors for container statuses (Running, Stopped, Paused, Restarting, Failed).
+- **Usage Tag Colors:** Customize the colors for volume/disk "Used" and "Unused" indicators.
 
 ### Server Settings
 
@@ -365,6 +395,7 @@ See the [Developer Guide](./DEVELOPMENT.md) for development and build instructio
 - Uses QtQuick/QML for the user interface.
 - Uses a native C++ QML plugin (`UnixSocketBridge`) for local Docker Unix socket communication and HTTP streaming.
 - Uses a native C++ QML plugin (`SshTunnelManager`) for SSH tunnel management and local port forwarding to remote Docker sockets.
+- Uses a native C++ QML plugin (`ContainerShellLauncher`) for interactive terminal access into running containers.
 - Integrates with the Docker Engine API.
 
 ## Links
