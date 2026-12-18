@@ -29,7 +29,13 @@ directly from your desktop.
 
 %prep
 mkdir -p %{name}-%{version}
-cp -a %{_sourcedir}/. %{name}-%{version}/
+cp -av %{_sourcedir}/. %{name}-%{version}/
+
+echo "===== OBS SOURCE DIRECTORY ====="
+ls -la %{_sourcedir}
+
+echo "===== PREPARED SOURCE DIRECTORY ====="
+ls -la %{name}-%{version}
 
 cd %{name}-%{version}
 
@@ -38,6 +44,9 @@ for archive in src.obscpio contents.obscpio; do
         cpio -idm --no-absolute-filenames < "$archive"
     fi
 done
+
+echo "===== LICENSE CHECK ====="
+find . -maxdepth 3 -iname '*license*' -print
 
 %build
 cd %{name}-%{version}
