@@ -13,6 +13,7 @@ BuildRequires:  extra-cmake-modules
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  libplasma-devel
+BuildRequires:  kf6-kcoreaddons-devel
 BuildRequires:  cpio
 
 Requires:       plasma-workspace
