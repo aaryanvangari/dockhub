@@ -55,6 +55,10 @@ cd %{name}-%{version}
 
 %install
 cd %{name}-%{version}
+echo "===== INSTALL WORKING DIRECTORY ====="
+pwd
+ls -la
+ls -la LICENSE
 %cmake_install
 
 %files
