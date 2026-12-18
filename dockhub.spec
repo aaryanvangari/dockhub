@@ -55,14 +55,13 @@ cd %{name}-%{version}
 
 %install
 cd %{name}-%{version}
-echo "===== INSTALL WORKING DIRECTORY ====="
-pwd
-ls -la
-ls -la LICENSE
 %cmake_install
 
+install -D -m 644 LICENSE \
+    %{buildroot}%{_licensedir}/%{name}/LICENSE
+
 %files
-%license LICENSE
+%license %{_licensedir}/%{name}/LICENSE
 %{_datadir}/plasma/plasmoids/com.opensquares.dockhub/
 %{_libdir}/qt6/qml/OpenSquares/DockHub/
 
