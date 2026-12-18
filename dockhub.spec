@@ -13,6 +13,7 @@ BuildRequires:  extra-cmake-modules
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  libplasma-devel
+BuildRequires:  cpio
 
 Requires:       plasma-workspace
 
@@ -25,14 +26,24 @@ containers, images, networks and volumes, and view Docker events
 directly from your desktop.
 
 %prep
-# OBS SCM Bridge provides the Git repository contents directly.
-# No source archive extraction is necessary.
+mkdir -p %{name}-%{version}
+cp -a %{_sourcedir}/. %{name}-%{version}/
+
+cd %{name}-%{version}
+
+for archive in src.obscpio contents.obscpio; do
+    if [ -f "$archive" ]; then
+        cpio -idm --no-absolute-filenames < "$archive"
+    fi
+done
 
 %build
+cd %{name}-%{version}
 %cmake
 %cmake_build
 
 %install
+cd %{name}-%{version}
 %cmake_install
 
 %files
