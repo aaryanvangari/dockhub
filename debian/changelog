@@ -5,7 +5,7 @@ dockhub (4.0.0-1) unstable; urgency=medium
   * Extra information in containers list in modern layout
   * Setting to select container layouts and extra details in modern layout
   
- -- Aaryan Vangari <aaryanvangari@gmail.com>  Fri, 14 Dec 2026 12:20:00 +0530
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Mon, 14 Dec 2026 12:20:00 +0530
 
 dockhub (3.0.0-1) unstable; urgency=medium
 
@@ -28,7 +28,7 @@ dockhub (2.5.0-1) unstable; urgency=medium
   * Added configurable terminal commands, with Konsole as the default.
   * Added terminal command examples to General settings.
   
- -- Aaryan Vangari <aaryanvangari@gmail.com>  Tue, 9 Dec 2026 01:20:00 +0530
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Wed, 9 Dec 2026 01:20:00 +0530
 
 dockhub (2.4.0-1) unstable; urgency=medium
 
