@@ -46,14 +46,23 @@ jobs:
             exit 1
           fi
 
-      - name: Read DockHub metadata version
+      - name: Read DockHub metadata
         id: metadata
         run: |
-          VERSION=$(python3 -c \
-            "import json; print(json.load(open('metadata.json'))['KPlugin']['Version'])")
+          python3 - <<'PY'
+          import json
+          import os
 
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "DockHub version: $VERSION"
+          with open("metadata.json", encoding="utf-8") as f:
+              metadata = json.load(f)["KPlugin"]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"version={metadata['Version']}\n")
+              f.write(f"name={metadata['Name']}\n")
+
+          print(f"DockHub version: {metadata['Version']}")
+          print(f"DockHub name: {metadata['Name']}")
+          PY
 
       - name: Build Debian package
         run: |
@@ -72,31 +81,29 @@ jobs:
           import os
           import re
 
-          changelog = Path("CHANGELOG.md")
           output = os.environ["GITHUB_OUTPUT"]
+          changelog = Path("CHANGELOG.md")
 
           def set_output(name, value):
-              with open(output, "a") as f:
+              with open(output, "a", encoding="utf-8") as f:
                   f.write(f"{name}={value}\n")
 
           if not changelog.exists():
               print("CHANGELOG.md not found. Skipping KDE Store changelog.")
               set_output("has_changelog", "false")
-              set_output("file", "")
               exit(0)
 
           content = changelog.read_text(encoding="utf-8")
 
-          # Find the first version heading (level 2).
+          # Find version headings.
           headings = list(re.finditer(r"(?m)^##\s+.+$", content))
 
           if not headings:
               print("No version sections found. Skipping KDE Store changelog.")
               set_output("has_changelog", "false")
-              set_output("file", "")
               exit(0)
 
-          # Extract content beneath the latest heading.
+          # Extract the newest section, excluding its heading.
           start = headings[0].end()
           end = headings[1].start() if len(headings) > 1 else len(content)
 
@@ -105,15 +112,15 @@ jobs:
           if not latest_changes:
               print("Latest changelog section is empty. Skipping KDE Store changelog.")
               set_output("has_changelog", "false")
-              set_output("file", "")
               exit(0)
 
-          output_file = Path("release/opendesktop-changelog.md")
-          output_file.write_text(latest_changes + "\n", encoding="utf-8")
+          Path("release/opendesktop-changelog.md").write_text(
+              latest_changes + "\n",
+              encoding="utf-8"
+          )
 
           print("Latest changelog extracted successfully.")
           set_output("has_changelog", "true")
-          set_output("file", str(output_file))
           PY
 
       - name: Publish GitHub Release
@@ -154,17 +161,21 @@ jobs:
           version: ${{ steps.metadata.outputs.version }}
 
           files: |
-            release/*.deb package-type=debian architecture=x86_64
+            release/*.deb package-type=debian architecture=x86_64 description="${{ steps.metadata.outputs.name }}"
 
           file-version: ${{ steps.metadata.outputs.version }}
+          file-description: ${{ steps.metadata.outputs.name }}
+
+          package-type: debian
+          architecture: x86_64
           release-channel: stable
           devices: desktop
           ocs-compatible: "false"
 
-          changelog-file: ${{ steps.changelog.outputs.file }}
+          changelog-file: ${{ steps.changelog.outputs.has_changelog == 'true' && 'release/opendesktop-changelog.md' || '' }}
           changelog-title: ${{ steps.changelog.outputs.has_changelog == 'true' && steps.metadata.outputs.version || '' }}
 
           archive-previous: replaced
-          archive-method: ocs-incompatible
+          archive-method: delete
           skip-existing: "true"
           summary: "true"
