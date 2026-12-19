@@ -12,7 +12,7 @@
         "Id": "com.opensquares.dockhub",
         "License": "GPL-3.0+",
         "Name": "DockHub",
-        "Version": "4.2.0",
+        "Version": "4.3.0",
         "Website": "https://github.com/aaryanvangari/dockhub",
         "Depends": [],
         "EnabledByDefault": false

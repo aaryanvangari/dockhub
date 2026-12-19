@@ -1,3 +1,9 @@
+dockhub (4.3.0-1) unstable; urgency=medium
+
+  * Added OpenDesktop publish action file descriptions
+
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Sat, 19 Dec 2026 16:52:15 +0530
+
 dockhub (4.2.0-1) unstable; urgency=medium
 
   * Updated README.md with latest installation instructions via OBS

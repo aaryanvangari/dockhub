@@ -1,5 +1,11 @@
 # Changelog
 
+## [v4.3.0-1](https://github.com/aaryanvangari/compare/v4.2.0-1...v4.3.0-1) (2026-12-19)
+
+### 👷 CI
+
+* Added OpenDesktop publish action file descriptions ([d9b3491](https://github.com/aaryanvangari/commit/d9b34914f19fa64812a501cb813ba6e7e01ffb47)).
+
 ## [v4.2.0-1](https://github.com/aaryanvangari/compare/v4.1.0-1...v4.2.0-1) (2026-12-19)
 
 ### 📝 Documentation
