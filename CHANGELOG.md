@@ -1,5 +1,15 @@
 # Changelog
 
+## [v4.2.0-1](https://github.com/aaryanvangari/compare/v4.1.0-1...v4.2.0-1) (2026-12-19)
+
+### 📝 Documentation
+
+* Updated README.md with latest installation instructions via OBS ([5d7e8f8](https://github.com/aaryanvangari/commit/5d7e8f8bc26b1c4870e4b3651ef20feb82b859fb)).
+
+### 👷 CI
+
+* OpenDesktop publish integration ([a897e9e](https://github.com/aaryanvangari/commit/a897e9e2257818f46267b8fdbd1519ece976a8c8)).
+
 ## [v4.1.0-1](https://github.com/aaryanvangari/compare/v4.0.0-1...v4.1.0-1) (2026-12-19)
 
 ### ✨ Features
