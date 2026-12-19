@@ -82,17 +82,79 @@
 - Customize compact badge visibility, font size, and stat slots.
 - Customize container status indicator colors (Light/Dark) and usage tag colors.
 
-## Download and Installation
+## Installation
 
-### Download
+### Package Managers
+
+DockHub packages are distributed through the Open Build Service (OBS), providing repository-based installation and package updates.
+
+Choose the instructions for your distribution.
+
+#### Fedora 45
+
+Add the DockHub repository:
+
+```bash
+sudo dnf config-manager addrepo --from-repofile=https://download.opensuse.org/repositories/home:aaryanvangari/Fedora_45/home:aaryanvangari.repo
+```
+
+Install DockHub:
+
+```bash
+sudo dnf install dockhub
+```
+
+### Ubuntu 26.10
+
+Add the repository:
+
+```bash
+echo 'deb http://download.opensuse.org/repositories/home:/aaryanvangari/xUbuntu_26.10/ /' | sudo tee /etc/apt/sources.list.d/home:aaryanvangari.list
+```
+
+Import the repository signing key:
+
+```bash
+curl -fsSL https://download.opensuse.org/repositories/home:/aaryanvangari/xUbuntu_26.10/Release.key | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/home_aaryanvangari.gpg > /dev/null
+```
+
+Update package information and install:
+
+```bash
+sudo apt update
+sudo apt install dockhub
+```
+
+### Debian 13
+
+Add the repository:
+
+```bash
+echo 'deb http://download.opensuse.org/repositories/home:/aaryanvangari/Debian_13/ /' | sudo tee /etc/apt/sources.list.d/home:aaryanvangari.list
+```
+
+Import the repository signing key:
+
+```bash
+curl -fsSL https://download.opensuse.org/repositories/home:aaryanvangari/Debian_13/Release.key | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/home_aaryanvangari.gpg > /dev/null
+```
+
+Update package information and install:
+
+```bash
+sudo apt update
+sudo apt install dockhub
+```
+
+### Manual Installation
+
+#### Download
 
 Get the latest stable DockHub release from GitHub:
 
 **[Download DockHub — Latest Release](https://github.com/aaryanvangari/dockhub/releases/latest)**
 
 Download the `.deb` package for your system from the latest release assets.
-
-### Install
 
 On Debian or Ubuntu-based distributions, install the downloaded package using:
 
@@ -101,6 +163,12 @@ sudo apt install ./dockhub_*_amd64.deb
 ```
 
 After installation, open Plasma's widget browser, search for **DockHub**, and add it to your desktop or panel.
+
+If any issue probably restart plasma shell using
+
+```bash
+systemctl --user restart plasma-plasmashell
+```
 
 ### Build from Source
 
@@ -189,33 +257,6 @@ The shell selection command attempts to enter a Bash shell first, falling back t
 - C++ build environment and the required Qt/KDE development dependencies for building the native plugin.
 - Network connectivity to remote Docker API endpoints when connecting to remote servers.
 - Appropriate permissions to access local Docker Unix sockets.
-
-## Installation
-
-### From KDE Store
-
-1. Open Discover or visit the KDE Store.
-2. Search for **[DockHub](https://store.kde.org/p/2381533/)**.
-3. Select DockHub and install it.
-
-### From Source
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/aaryanvangari/dockhub.git
-cd dockhub
-```
-
-2. Follow the build and installation instructions in [DEVELOPMENT.md](./DEVELOPMENT.md).
-
-DockHub includes a native C++ QML plugin for local Unix socket communication. Make sure the native component is built and installed along with the plasmoid.
-
-### Manual Installation
-
-For installations that include the native plugin, follow the developer documentation to build and install the required components.
-
-Copying only the `contents` directory is not sufficient when the native plugin has not already been installed.
 
 ## Usage
 
@@ -393,9 +434,6 @@ See the [Developer Guide](./DEVELOPMENT.md) for development and build instructio
 - Original idea and implementation by Aaryan Vangari.
 - Built using the KDE Plasma Plasmoid framework.
 - Uses QtQuick/QML for the user interface.
-- Uses a native C++ QML plugin (`UnixSocketBridge`) for local Docker Unix socket communication and HTTP streaming.
-- Uses a native C++ QML plugin (`SshTunnelManager`) for SSH tunnel management and local port forwarding to remote Docker sockets.
-- Uses a native C++ QML plugin (`ContainerShellLauncher`) for interactive terminal access into running containers.
 - Integrates with the Docker Engine API.
 
 ## Links
@@ -403,6 +441,7 @@ See the [Developer Guide](./DEVELOPMENT.md) for development and build instructio
 - [KDE Plasma](https://kde.org/plasma-desktop/)
 - [KDE Community](https://community.kde.org/)
 - [KDE Store](https://store.kde.org/)
+- [DockHub](https://store.kde.org/p/2381533/)
 - [Docker Engine API Documentation](https://docs.docker.com/reference/api/engine/)
 - [Docker Engine Security](https://docs.docker.com/engine/security/)
 - [OpenSSH](https://www.openssh.com/)
