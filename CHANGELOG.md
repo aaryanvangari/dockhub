@@ -1,5 +1,28 @@
 # Changelog
 
+## [v4.1.0-1](https://github.com/aaryanvangari/compare/v4.0.0-1...v4.1.0-1) (2026-12-19)
+
+### ✨ Features
+
+* Added dockhub.spec for rpm builds through OBS ([8391ed3](https://github.com/aaryanvangari/commit/8391ed328dc9ae8a62b1ca6cf79215622a144ec9)).
+* Updated documentation ([f49673d](https://github.com/aaryanvangari/commit/f49673deb76657a31c859805928352c3021c2903)).
+
+### 🐛 Bug Fixes
+
+* Removed debug statements from spec file ([d2b4960](https://github.com/aaryanvangari/commit/d2b49607f41d1d7cf6feef3d1a7dfa7ba2943a3b)).
+* Setting explicit location of LICENSE ([a879508](https://github.com/aaryanvangari/commit/a87950862a4a42fcee8bb2fe04caec2d7626ead5)).
+* Checking working dir for LICENSE ([3ceda26](https://github.com/aaryanvangari/commit/3ceda26d2aea72941977424a48c8c3da4de5c203)).
+* LICENSE check ([81ffd61](https://github.com/aaryanvangari/commit/81ffd61d109897ed118f69703d749eea9770578f)).
+* Added kf6-kconfig-devel for building rpm using OBS ([3b0dc6c](https://github.com/aaryanvangari/commit/3b0dc6cc516a244b93c8a89d56d7690824c16e04)).
+* Added KF6CoreAddons for rpm build using OBS ([6abd47d](https://github.com/aaryanvangari/commit/6abd47d10edc6828ebbfdeae8761965084aee45e)).
+* cpio extraction for OBS rpm builds ([5fc8aca](https://github.com/aaryanvangari/commit/5fc8acab4a1c1d54999ce373e76c2985b12ece5e)).
+
+### 📝 Documentation
+
+* Corrected days in debian changelog ([3579806](https://github.com/aaryanvangari/commit/35798063b18273878ca58e7d2b8d6054dd68a4e0)).
+* Added CHANGELOG.md till the latest tag v4.0.0-1 ([1acd2a9](https://github.com/aaryanvangari/commit/1acd2a9a239d0507d2aeac974fb58c1dea57da06)).
+* Added description for KDE Store ([d71cb71](https://github.com/aaryanvangari/commit/d71cb716207a732f99609b9583c7738d992fe3c0)).
+
 ## [v4.0.0-1](https://github.com/aaryanvangari/dockhub/compare/v3.0.0-1...v4.0.0-1) (2026-12-14)
 
 ### ✨ Features

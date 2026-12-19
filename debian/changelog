@@ -1,3 +1,20 @@
+dockhub (4.1.0-1) unstable; urgency=medium
+
+  * Added dockhub.spec for rpm builds through OBS
+  * Updated documentation
+  * Removed debug statements from spec file
+  * Setting explicit location of LICENSE
+  * Checking working dir for LICENSE
+  * LICENSE check
+  * Added kf6-kconfig-devel for building rpm using OBS
+  * Added KF6CoreAddons for rpm build using OBS
+  * cpio extraction for OBS rpm builds
+  * Corrected days in debian changelog
+  * Added CHANGELOG.md till the latest tag v4.0.0-1
+  * Added description for KDE Store
+
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Sat, 19 Dec 2026 07:19:53 +0530
+
 dockhub (4.0.0-1) unstable; urgency=medium
 
   * Revamped pagination

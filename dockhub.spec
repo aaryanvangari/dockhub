@@ -1,5 +1,5 @@
 Name:           dockhub
-Version:        4.0.0
+Version:        4.1.0
 Release:        1%{?dist}
 Summary:        KDE Plasma applet for managing multiple Docker servers
 
@@ -57,5 +57,19 @@ install -D -m 644 LICENSE \
 %{_libdir}/qt6/qml/OpenSquares/DockHub/
 
 %changelog
+* Sat Dec 19 2026 Aaryan Vangari <aaryanvangari@gmail.com> - 4.1.0-1
+- Corrected days in debian changelog
+- Added CHANGELOG.md till the latest tag v4.0.0-1
+- Added description for KDE Store
+- Removed debug statements from spec file
+- Setting explicit location of LICENSE
+- Checking working dir for LICENSE
+- LICENSE check
+- Added kf6-kconfig-devel for building rpm using OBS
+- Added KF6CoreAddons for rpm build using OBS
+- cpio extraction for OBS rpm builds
+- Added dockhub.spec for rpm builds through OBS
+- Updated documentation
+
 * Fri Dec 18 2026 Aaryan Vangari <aaryanvangari@gmail.com> - 4.0.0-1
 - Initial Fedora RPM packaging
