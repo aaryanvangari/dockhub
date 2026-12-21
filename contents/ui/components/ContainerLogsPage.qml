@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 import "../DockerApi.js" as DockerApi
 import "../DockerLogParser.js" as DockerLogParser
 import "../shared" as Shared
@@ -26,6 +27,18 @@ ColumnLayout {
     property int streamGeneration: 0
     property int defaultLogTextSize: 12
     property int logTextSliderValue: logsPage.configuration ? logsPage.configuration.logSize : 1
+    property bool darkTheme: Kirigami.Theme.backgroundColor.hsvValue < 0.5
+    property color badLight: Plasmoid.configuration.logBadLight
+    property color badDark: Plasmoid.configuration.logBadDark
+    property color warnLight: Plasmoid.configuration.logWarnLight
+    property color warnDark: Plasmoid.configuration.logWarnDark
+    property color dimLight: Plasmoid.configuration.logDimLight
+    property color dimDark: Plasmoid.configuration.logDimDark
+
+    onDarkThemeChanged: {
+        if (logText)
+            logTextHtml = renderLogText(logText);
+    }
 
     Layout.fillWidth: true
     Layout.fillHeight: true
@@ -46,9 +59,9 @@ ColumnLayout {
             return "";
 
         return DockerLogParser.logHtml(text, {
-            bad: "red",
-            warn: "orange",
-            dim: "blue"
+            bad: logsPage.darkTheme ? badDark : badLight,
+            warn: logsPage.darkTheme ? warnDark : warnLight,
+            dim: logsPage.darkTheme ? dimDark : dimLight
         });
     }
 
