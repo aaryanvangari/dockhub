@@ -245,3 +245,47 @@ function decodeComplete(input) {
 
     return output;
 }
+
+// ------------------------------------------------------------------
+// Log text -> rich text with level colouring.
+// ------------------------------------------------------------------
+
+function escapeHtml(s) {
+    if (typeof s !== "string")
+        s = String(s);
+
+    return s
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function logHtml(text, colors) {
+    var lines = text.split("\n");
+    if (lines.length && lines[lines.length - 1] === "")
+        lines.pop();
+
+    return lines
+        .map(function (ln) {
+            var e = escapeHtml(ln).replace(
+                /^( +)/,
+                function (m) {
+                    return new Array(m.length + 1).join("&nbsp;");
+                }
+            );
+            var col = "";
+
+            if (/\b(error|fatal|panic|exception|critical|failed?)\b/i.test(ln))
+                col = colors.bad;
+            else if (/\bwarn(ing)?\b/i.test(ln))
+                col = colors.warn;
+            else if (/^\s+at |^\s+File "|^Traceback/.test(ln))
+                col = colors.dim;
+
+            return col
+                ? "<span style=\"color:" + col + "\">" + e + "</span>"
+                : e;
+        })
+        .join("<br>");
+}

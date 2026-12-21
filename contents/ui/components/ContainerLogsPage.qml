@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import "../DockerApi.js" as DockerApi
+import "../DockerLogParser.js" as DockerLogParser
 import "../shared" as Shared
 
 ColumnLayout {
@@ -18,13 +19,13 @@ ColumnLayout {
 
     property bool followOutput: true
     property string logText: ""
+    property string logTextHtml: ""
     property string logStreamError: ""
     property string activeLogStreamId: ""
     property string pendingLogText: ""
     property int streamGeneration: 0
     property int defaultLogTextSize: 12
-    property int logTextSliderValue: logsPage.configuration
-                 ? logsPage.configuration.logSize : 1;
+    property int logTextSliderValue: logsPage.configuration ? logsPage.configuration.logSize : 1
 
     Layout.fillWidth: true
     Layout.fillHeight: true
@@ -40,6 +41,17 @@ ColumnLayout {
             logUpdateTimer.start();
     }
 
+    function renderLogText(text) {
+        if (!text)
+            return "";
+
+        return DockerLogParser.logHtml(text, {
+            bad: "red",
+            warn: "orange",
+            dim: "blue"
+        });
+    }
+
     function flushPendingLogs() {
         if (pendingLogText === "")
             return;
@@ -53,6 +65,7 @@ ColumnLayout {
             updated = updated.slice(-250000);
 
         logText = updated;
+        logTextHtml = renderLogText(logText);
     }
 
     function stopLogStream() {
@@ -226,7 +239,8 @@ ColumnLayout {
 
                 readOnly: true
                 selectByMouse: true
-                text: logsPage.logText
+                text: logsPage.logTextHtml
+                textFormat: TextEdit.RichText
 
                 font.family: "monospace"
 
