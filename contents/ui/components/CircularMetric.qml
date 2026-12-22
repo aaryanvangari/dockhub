@@ -12,12 +12,15 @@ ColumnLayout {
     property color indicatorColor: Kirigami.Theme.positiveTextColor
     property bool loading: false
     property real animatedValue: isFinite(value) ? Math.max(0, Math.min(100, value)) : 0
+    property int labelFontSize: Kirigami.Theme.smallFont.pointSize
+    property int titleFontSize: Kirigami.Theme.smallFont.pointSize
     Behavior on animatedValue { NumberAnimation { duration: 350 } }
     spacing: 3
     PlasmaComponents.Label {
         Layout.alignment: Qt.AlignHCenter
         text: root.title
         font.bold: true
+        font.pointSize: root.titleFontSize
     }
     Item {
         Layout.alignment: Qt.AlignHCenter
@@ -56,6 +59,6 @@ ColumnLayout {
         visible: root.subtitle !== ""
         text: root.subtitle
         opacity: 0.75
-        font.pointSize: Kirigami.Theme.smallFont.pointSize
+        font.pointSize: root.labelFontSize
     }
 }

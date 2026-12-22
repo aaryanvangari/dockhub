@@ -80,6 +80,16 @@ ColumnLayout {
                     : ""
         }
 
+        Components.CircularMetric {
+            visible: root.server.glancesEnabled
+            Layout.preferredWidth: 90
+            title: Shared.Strings.gpu
+            value: root.glancesData.gpu !== null ? root.glancesData.gpu.proc_percent: NaN
+            indicatorColor: root.utilizationColor(value)
+            loading: root.glancesData.status === "connecting"
+            subtitle: root.glancesData.gpu !== null ? "VRAM: "+(root.glancesData.gpu.mem_percent) + "%" : "0%"
+        }
+
         ColumnLayout {
             visible: root.server.glancesEnabled
             Layout.preferredWidth: 84
@@ -93,12 +103,12 @@ ColumnLayout {
             }
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 0
+                spacing: 4
                 ColumnLayout {
-                    spacing: 1
+                    spacing: 2
                     PlasmaComponents.Label {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.glancesData.load.min1 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min1).toFixed(2)
+                        text: root.glancesData.load.min1 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min1).toFixed(1)
                         color: root.loadColor(root.glancesData.load.min1)
                         font.bold: true
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -106,10 +116,10 @@ ColumnLayout {
                     PlasmaComponents.Label { Layout.alignment: Qt.AlignHCenter; text: Shared.Strings.oneMinute; font.pointSize: Kirigami.Theme.smallFont.pointSize; opacity: 0.75 }
                 }
                 ColumnLayout {
-                    spacing: 1
+                    spacing: 2
                     PlasmaComponents.Label {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.glancesData.load.min5 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min5).toFixed(2)
+                        text: root.glancesData.load.min5 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min5).toFixed(1)
                         color: root.loadColor(root.glancesData.load.min5)
                         font.bold: true
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -117,10 +127,10 @@ ColumnLayout {
                     PlasmaComponents.Label { Layout.alignment: Qt.AlignHCenter; text: Shared.Strings.fiveMinutes; font.pointSize: Kirigami.Theme.smallFont.pointSize; opacity: 0.75 }
                 }
                 ColumnLayout {
-                    spacing: 1
+                    spacing: 2
                     PlasmaComponents.Label {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.glancesData.load.min15 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min15).toFixed(2)
+                        text: root.glancesData.load.min15 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min15).toFixed(1)
                         color: root.loadColor(root.glancesData.load.min15)
                         font.bold: true
                         font.pointSize: Kirigami.Theme.smallFont.pointSize

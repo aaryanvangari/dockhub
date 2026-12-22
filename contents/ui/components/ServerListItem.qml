@@ -91,20 +91,15 @@ QQC2.ItemDelegate {
                 sourceComponent: {
                     switch (Number(Plasmoid.configuration.serverLayout)) {
                     case 0:
-                        return iconsLayoutComponent;
+                        return modelData.glancesEnabled ? glancesLayoutComponent : iconsLayoutComponent;
                     case 1:
                         return twoColumnLayoutComponent;
                     case 2:
                         return threeColumnLayoutComponent;
                     default:
-                        return iconsLayoutComponent;
+                        return modelData.glancesEnabled ? glancesLayoutComponent : iconsLayoutComponent;
                     }
                 }
-            }
-
-            Loader {
-                Layout.fillWidth: true
-                sourceComponent: modelData.glancesEnabled ? glancesLayoutComponent : iconsLayoutComponent
             }
 
             PlasmaComponents.Label {

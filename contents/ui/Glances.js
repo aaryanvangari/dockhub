@@ -52,4 +52,5 @@ function request(baseUrl, endpoint, callback) {
 
 function getCpu(baseUrl, callback) { request(baseUrl, "/api/5/cpu", callback); }
 function getMemory(baseUrl, callback) { request(baseUrl, "/api/5/mem", callback); }
+function getGpu(baseUrl, callback) { request(baseUrl, "/api/5/gpu", callback); }
 function getLoad(baseUrl, callback) { request(baseUrl, "/api/5/load", callback); }

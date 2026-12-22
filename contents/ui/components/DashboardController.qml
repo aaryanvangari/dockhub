@@ -272,6 +272,7 @@ Item {
         return page.glancesDataByServer[serverId] || {
             status: "disabled",
             cpu: { percent: null },
+            gpu: { proc_percent: null, mem_percent: null },
             memory: { total: null, used: null, available: null, percent: null },
             load: { min1: null, min5: null, min15: null },
             logicalCpuCount: null,
@@ -318,6 +319,22 @@ Item {
                 if (Object.keys(values).length) {
                     const update = { cpu: Object.assign({}, page.glancesStateFor(serverId).cpu, values) };
                     if (values.logicalCpuCount !== undefined) update.logicalCpuCount = values.logicalCpuCount;
+                    page.updateGlancesServer(serverId, update);
+                }
+            }
+            completed(result);
+        });
+        Glances.getGpu(server.glancesUrl, function(result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl)) return;
+            let values = {};
+            if (result.success && result.data) {
+                const gpu = result.data.data?.[0];
+                const percent = gpu.proc !== undefined ? gpu.proc : 0;
+                if (percent !== undefined && percent !== null && isFinite(Number(percent))) values.proc_percent = Number(percent);
+                const mem_percent = gpu.mem !== undefined ? gpu.mem : 0;
+                if (mem_percent !== undefined && mem_percent !== null && isFinite(Number(mem_percent))) values.mem_percent = Number(mem_percent);
+                if (Object.keys(values).length) {
+                    const update = { gpu: Object.assign({}, page.glancesStateFor(serverId).gpu, values) };
                     page.updateGlancesServer(serverId, update);
                 }
             }

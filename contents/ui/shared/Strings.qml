@@ -43,6 +43,7 @@ QtObject {
     readonly property string resumeContainer: i18n("Resume container")
     readonly property string cpuLabel: i18n("CPU")
     readonly property string memory: i18n("Memory")
+    readonly property string gpu: i18n("GPU")
     readonly property string idLabel: i18n("ID")
     readonly property string copyShortId: i18n("Copy short ID")
     readonly property string status: i18n("Status")
