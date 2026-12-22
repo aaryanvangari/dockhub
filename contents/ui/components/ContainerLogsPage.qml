@@ -3,7 +3,9 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 import "../DockerApi.js" as DockerApi
+import "../DockerLogParser.js" as DockerLogParser
 import "../shared" as Shared
 
 ColumnLayout {
@@ -18,13 +20,25 @@ ColumnLayout {
 
     property bool followOutput: true
     property string logText: ""
+    property string logTextHtml: ""
     property string logStreamError: ""
     property string activeLogStreamId: ""
     property string pendingLogText: ""
     property int streamGeneration: 0
     property int defaultLogTextSize: 12
-    property int logTextSliderValue: logsPage.configuration
-                 ? logsPage.configuration.logSize : 1;
+    property int logTextSliderValue: logsPage.configuration ? logsPage.configuration.logSize : 1
+    property bool darkTheme: Kirigami.Theme.backgroundColor.hsvValue < 0.5
+    property color badLight: Plasmoid.configuration.logBadLight
+    property color badDark: Plasmoid.configuration.logBadDark
+    property color warnLight: Plasmoid.configuration.logWarnLight
+    property color warnDark: Plasmoid.configuration.logWarnDark
+    property color dimLight: Plasmoid.configuration.logDimLight
+    property color dimDark: Plasmoid.configuration.logDimDark
+
+    onDarkThemeChanged: {
+        if (logText)
+            logTextHtml = renderLogText(logText);
+    }
 
     Layout.fillWidth: true
     Layout.fillHeight: true
@@ -40,6 +54,17 @@ ColumnLayout {
             logUpdateTimer.start();
     }
 
+    function renderLogText(text) {
+        if (!text)
+            return "";
+
+        return DockerLogParser.logHtml(text, {
+            bad: logsPage.darkTheme ? badDark : badLight,
+            warn: logsPage.darkTheme ? warnDark : warnLight,
+            dim: logsPage.darkTheme ? dimDark : dimLight
+        });
+    }
+
     function flushPendingLogs() {
         if (pendingLogText === "")
             return;
@@ -53,6 +78,7 @@ ColumnLayout {
             updated = updated.slice(-250000);
 
         logText = updated;
+        logTextHtml = renderLogText(logText);
     }
 
     function stopLogStream() {
@@ -226,7 +252,8 @@ ColumnLayout {
 
                 readOnly: true
                 selectByMouse: true
-                text: logsPage.logText
+                text: logsPage.logTextHtml
+                textFormat: TextEdit.RichText
 
                 font.family: "monospace"
 

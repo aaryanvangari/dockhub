@@ -73,6 +73,12 @@ Kirigami.ScrollablePage {
     property string cfg_statusFailedDark: "#ff9a55"
     property string cfg_usageUsedColor: "#16833b"
     property string cfg_usageUnusedColor: "#b45309"
+    property string cfg_logBadLight: "#c62828"
+    property string cfg_logBadDark: "#ff7770"
+    property string cfg_logWarnLight: "#c57b23"
+    property string cfg_logWarnDark: "#ffc05c"
+    property string cfg_logDimLight: "#1769aa"
+    property string cfg_logDimDark: "#74baff"
     property string cfg_statusRunningLightDefault: "#16833b"
     property string cfg_statusRunningDarkDefault: "#6fe08a"
     property string cfg_statusStoppedLightDefault: "#c62828"
@@ -85,6 +91,12 @@ Kirigami.ScrollablePage {
     property string cfg_statusFailedDarkDefault: "#ff9a55"
     property string cfg_usageUsedColorDefault: "#16833b"
     property string cfg_usageUnusedColorDefault: "#b45309"
+    property string cfg_logBadLightDefault: "#c62828"
+    property string cfg_logBadDarkDefault: "#ff7770"
+    property string cfg_logWarnLightDefault: "#c57b23"
+    property string cfg_logWarnDarkDefault: "#ffc05c"
+    property string cfg_logDimLightDefault: "#1769aa"
+    property string cfg_logDimDarkDefault: "#74baff"
 
     readonly property string serversLabel: i18n("Servers")
     readonly property string serverLabel: i18n("Server")

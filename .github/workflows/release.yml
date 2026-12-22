@@ -42,9 +42,27 @@ jobs:
           echo "Debian package version: $PACKAGE_VERSION"
 
           if [[ "$TAG_VERSION" != "$PACKAGE_VERSION" ]]; then
-            echo "::error::Git tag does not match debian/changelog version."
+            echo "::error::Git tag does not match Debian changelog version."
             exit 1
           fi
+
+      - name: Read DockHub metadata
+        id: metadata
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          with open("metadata.json", encoding="utf-8") as f:
+              metadata = json.load(f)["KPlugin"]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"version={metadata['Version']}\n")
+              f.write(f"name={metadata['Name']}\n")
+
+          print(f"DockHub version: {metadata['Version']}")
+          print(f"DockHub name: {metadata['Name']}")
+          PY
 
       - name: Build Debian package
         run: |
@@ -54,6 +72,56 @@ jobs:
         run: |
           cd release
           sha256sum --check ./*.sha256
+
+      - name: Extract latest changelog
+        id: changelog
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import re
+
+          output = os.environ["GITHUB_OUTPUT"]
+          changelog = Path("CHANGELOG.md")
+
+          def set_output(name, value):
+              with open(output, "a", encoding="utf-8") as f:
+                  f.write(f"{name}={value}\n")
+
+          if not changelog.exists():
+              print("CHANGELOG.md not found. Skipping KDE Store changelog.")
+              set_output("has_changelog", "false")
+              exit(0)
+
+          content = changelog.read_text(encoding="utf-8")
+
+          # Find version headings.
+          headings = list(re.finditer(r"(?m)^##\s+.+$", content))
+
+          if not headings:
+              print("No version sections found. Skipping KDE Store changelog.")
+              set_output("has_changelog", "false")
+              exit(0)
+
+          # Extract the newest section, excluding its heading.
+          start = headings[0].end()
+          end = headings[1].start() if len(headings) > 1 else len(content)
+
+          latest_changes = content[start:end].strip()
+
+          if not latest_changes:
+              print("Latest changelog section is empty. Skipping KDE Store changelog.")
+              set_output("has_changelog", "false")
+              exit(0)
+
+          Path("release/opendesktop-changelog.md").write_text(
+              latest_changes + "\n",
+              encoding="utf-8"
+          )
+
+          print("Latest changelog extracted successfully.")
+          set_output("has_changelog", "true")
+          PY
 
       - name: Publish GitHub Release
         env:
@@ -71,3 +139,43 @@ jobs:
             --title "DockHub $GITHUB_REF_NAME" \
             --generate-notes \
             "${RELEASE_ARGS[@]}"
+
+      - name: Validate KDE Store configuration
+        if: ${{ !contains(github.ref_name, '-test') }}
+        env:
+          PRODUCT_ID: ${{ vars.OPENDESKTOP_PRODUCT_ID }}
+        run: |
+          if [[ -z "$PRODUCT_ID" ]]; then
+            echo "::error::OPENDESKTOP_PRODUCT_ID repository variable is not configured."
+            exit 1
+          fi
+
+      - name: Publish to KDE Store
+        if: ${{ !contains(github.ref_name, '-test') }}
+        uses: LabyStudio/opendesktop-publish@master
+        with:
+          product-id: ${{ vars.OPENDESKTOP_PRODUCT_ID }}
+          username: ${{ vars.OPENDESKTOP_USERNAME }}
+          password: ${{ secrets.OPENDESKTOP_PASSWORD }}
+
+          version: ${{ steps.metadata.outputs.version }}
+
+          files: |
+            release/*.deb package-type=debian architecture=x86_64 description="${{ steps.metadata.outputs.name }}"
+
+          file-version: ${{ steps.metadata.outputs.version }}
+          file-description: ${{ steps.metadata.outputs.name }}
+
+          package-type: debian
+          architecture: x86_64
+          release-channel: stable
+          devices: desktop
+          ocs-compatible: "false"
+
+          changelog-file: ${{ steps.changelog.outputs.has_changelog == 'true' && 'release/opendesktop-changelog.md' || '' }}
+          changelog-title: ${{ steps.changelog.outputs.has_changelog == 'true' && steps.metadata.outputs.version || '' }}
+
+          archive-previous: replaced
+          archive-method: delete
+          skip-existing: "true"
+          summary: "true"

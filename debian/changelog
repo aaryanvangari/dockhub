@@ -1,3 +1,33 @@
+dockhub (4.3.0-1) unstable; urgency=medium
+
+  * Added OpenDesktop publish action file descriptions
+
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Sat, 19 Dec 2026 16:52:15 +0530
+
+dockhub (4.2.0-1) unstable; urgency=medium
+
+  * Updated README.md with latest installation instructions via OBS
+  * OpenDesktop publish integration
+
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Sat, 19 Dec 2026 16:29:41 +0530
+
+dockhub (4.1.0-1) unstable; urgency=medium
+
+  * Added dockhub.spec for rpm builds through OBS
+  * Updated documentation
+  * Removed debug statements from spec file
+  * Setting explicit location of LICENSE
+  * Checking working dir for LICENSE
+  * LICENSE check
+  * Added kf6-kconfig-devel for building rpm using OBS
+  * Added KF6CoreAddons for rpm build using OBS
+  * cpio extraction for OBS rpm builds
+  * Corrected days in debian changelog
+  * Added CHANGELOG.md till the latest tag v4.0.0-1
+  * Added description for KDE Store
+
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Sat, 19 Dec 2026 07:19:53 +0530
+
 dockhub (4.0.0-1) unstable; urgency=medium
 
   * Revamped pagination
@@ -5,7 +35,7 @@ dockhub (4.0.0-1) unstable; urgency=medium
   * Extra information in containers list in modern layout
   * Setting to select container layouts and extra details in modern layout
   
- -- Aaryan Vangari <aaryanvangari@gmail.com>  Fri, 14 Dec 2026 12:20:00 +0530
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Mon, 14 Dec 2026 12:20:00 +0530
 
 dockhub (3.0.0-1) unstable; urgency=medium
 
@@ -28,7 +58,7 @@ dockhub (2.5.0-1) unstable; urgency=medium
   * Added configurable terminal commands, with Konsole as the default.
   * Added terminal command examples to General settings.
   
- -- Aaryan Vangari <aaryanvangari@gmail.com>  Tue, 9 Dec 2026 01:20:00 +0530
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Wed, 9 Dec 2026 01:20:00 +0530
 
 dockhub (2.4.0-1) unstable; urgency=medium
 

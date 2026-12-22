@@ -1,19 +1,38 @@
+<div align="center">
+
+<img src="contents/icons/logo.webp" width="80" alt="DockHub Logo" />
+
 # DockHub
 
+A hub for all your docker servers
+
 [DockHub](https://dockhub.opensquares.in) is a KDE Plasma applet for managing multiple Docker server instances from a single desktop dashboard. It lets you connect to local and remote Docker daemons, monitor containers, images, networks and volumes, and view Docker events directly from your desktop.
+
+[![KDE Store](https://img.shields.io/badge/KDE_Store-DockHub_for_KDE_Plasma-1d99f3?logo=kde&logoColor=white)](https://store.kde.org/p/2381533/)
+[![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma-6-1d99f3?logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
+[![Qt 6](https://img.shields.io/badge/Qt-6-41cd52?logo=qt&logoColor=white)](https://www.qt.io/)
+
+[![CI](https://github.com/aaryanvangari/dockhub/actions/workflows/release.yml/badge.svg)](https://github.com/aaryanvangari/dockhub/actions/workflows/release.yml)
+[![Release](https://img.shields.io/github/v/release/aaryanvangari/dockhub)](https://github.com/aaryanvangari/dockhub/releases)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+
+<img src="contents/screenshots/Server_Dashboard_Compact.webp" width="566" alt="The widget's server view with paginated containers and tab entries for volumes, images, stacks, events. A search bar for searching containers based on description, IP, Ports, Image name etc." />
+
+</div>
 
 ## Screenshots
 
 <p align="center">
-  <img src="contents/screenshots/Servers_2_column.png" alt="DockHub - Server Details 2" width="250">
-  <img src="contents/screenshots/Servers_Icon_Layout.png" alt="DockHub - Server Icons Layout" width="250">
-  <img src="contents/screenshots/Servers_Icon_Layout_Expanded.png" alt="DockHub - Server Icons Layout Expanded" width="250">
-  <img src="contents/screenshots/Server_Dashboard.png" alt="DockHub - Servers" width="250">
-  <img src="contents/screenshots/Server_Dashboard_Compact.png" alt="DockHub - Servers - Compact" width="250">
-  <img src="contents/screenshots/Container_Expanded.png" alt="DockHub - Container Expanded" width="250">
-  <img src="contents/screenshots/Image_Expanded.png" alt="DockHub - Image Expanded" width="250">
-  <img src="contents/screenshots/Settings_General.png" alt="DockHub - Settings" width="250">
-  <img src="contents/screenshots/Settings_Servers.png" alt="DockHub - Settings Servers" width="250">
+  <img src="contents/screenshots/Container_Detail.webp" alt="DockHub - Container Details" width="250">
+  <img src="contents/screenshots/Events.webp" alt="DockHub - Events" width="250">
+  <img src="contents/screenshots/Servers_Icon_Layout_Expanded.webp" alt="DockHub - Server Icons Layout Expanded" width="250">
+  <img src="contents/screenshots/Server_Dashboard_Compact.webp" alt="DockHub - Servers - Compact" width="250">
+  <img src="contents/screenshots/Settings_General_1.webp" alt="DockHub - Settings - 1" width="250">
+  <img src="contents/screenshots/Settings_General_2.webp" alt="DockHub - Settings - 2" width="250">
+  <img src="contents/screenshots/Settings_Servers.webp" alt="DockHub - Settings Servers" width="250">
+  <img src="contents/screenshots/Settings_Colors.webp" alt="DockHub - Settings Colors" width="250">
+  <img src="contents/screenshots/Tooltip.webp" alt="DockHub - Tooltip" width="250">
+  <img src="contents/screenshots/Badges.webp" alt="DockHub - Badges" width="250">
 </p>
 
 ## Videos
@@ -22,321 +41,18 @@
 
 [Logs_Streaming.mp4](https://github.com/user-attachments/assets/fccd59c2-dfb3-4472-a28a-a299537ed949)
 
-## Features
-
-### Multi-Server Support
-
-- Connect to multiple Docker servers across different hosts.
-- Support for local rootful and rootless Docker installations.
-- Support for remote Docker API endpoints.
-- Support for Docker socket proxies.
-- Support for SSH tunnels to remote Docker Unix sockets.
-- Give each server a custom name for easy identification.
-- Enable or disable individual servers independently.
-- Monitor server connection health (online, offline or unreachable).
-
-### Resource Monitoring
-
-- **Containers:** View running and stopped containers with resource statistics, including CPU, memory, block I/O and network I/O.
-- **Images:** Inspect Docker images, including labels, environment information and image history.
-- **Networks:** View network configurations, IPAM settings and attached containers.
-- **Volumes:** Inspect Docker volumes and their associated containers.
-- **Events:** Monitor Docker daemon events, including container lifecycle changes and image operations.
-- **Stacks:** View Docker compose stacks with container counts and nested container lists.
-- **Container Logs:** Stream and view real-time container logs with auto-follow scrolling.
-
-### Container Actions
-
-- Start, stop, restart, pause and unpause containers.
-- Stream and view real-time container logs.
-- Copy container IDs, names, port mappings and volume mappings to the clipboard.
-- Search containers by name, image, port or IP address.
-
-### Dashboard Overview
-
-- View running and stopped container counts for each server.
-- Inspect server information, including Docker version, architecture, kernel and operating system.
-- View disk usage statistics.
-- Monitor server health at a glance.
-
-### Layouts
-
-- Servers list with layouts like `2 Columns`, `3 Columns` and `Icons`.
-- Containers can have comfortable or compact layout
-
-### Customization
-
-- Configure the dashboard refresh interval.
-- Choose which metrics appear in server overview cards.
-- Configure the resource usage statistics refresh interval.
-- Configure server layout with options `2 Columns`, `3 Columns` and `Overview`
-- Configure compact layout for containers overview.
-- Select which resource pages to display, including stacks, images, networks, volumes and events.
-- Configure log font size for the real-time log viewer.
-
-## Download and Installation
-
-### Download
-
-Get the latest stable DockHub release from GitHub:
-
-**[Download DockHub — Latest Release](https://github.com/aaryanvangari/dockhub/releases/latest)**
-
-Download the `.deb` package for your system from the latest release assets.
-
-### Install
-
-On Debian or Ubuntu-based distributions, install the downloaded package using:
-
-```bash
-sudo apt install ./dockhub_*_amd64.deb
-```
-
-After installation, open Plasma's widget browser, search for **DockHub**, and add it to your desktop or panel.
-
-## Docker Connection Methods
-
-DockHub supports multiple ways to connect to Docker servers.
-
-### 1. Remote Docker API
-
-Connect directly to a Docker Engine API endpoint over HTTP or HTTPS.
-
-Example:
-
-```text
-http://192.168.1.100:2375
-```
-
-The Docker API must be accessible from the machine running DockHub.
-
-### 2. Docker Socket Proxy
-
-Connect through a Docker socket proxy instead of exposing the complete Docker Engine API.
-
-Example:
-
-```text
-http://192.168.1.100:4375
-```
-
-A socket proxy can restrict which Docker API operations are accessible to remote clients.
-
-### 3. Local Docker Unix Socket
-
-DockHub supports local Docker installations through their Unix sockets.
-
-**Rootless Docker:**
-
-```text
-/run/user/<UID>/docker.sock
-```
-
-Example:
-
-```text
-/run/user/1000/docker.sock
-```
-
-**Rootful Docker:**
-
-```text
-/var/run/docker.sock
-```
-
-Local Unix socket communication is handled by DockHub's native C++ plugin (`UnixSocketBridge`), which manages HTTP request construction, chunked-transfer decoding, and persistent streaming connections over `QLocalSocket`.
-
-### 4. SSH Tunnel to Remote Docker Socket
-
-Connect to a Docker daemon running on a remote machine through an SSH tunnel. DockHub establishes a local TCP port forwarding tunnel via OpenSSH and exposes the remote Docker Unix socket as a local HTTP endpoint.
-
-To configure this connection type:
-
-- **SSH Host:** Remote machine hostname or IP address.
-- **SSH Port:** SSH port (default 22).
-- **SSH Username:** Username for authentication.
-- **SSH Identity File:** Path to the SSH private key (e.g. `~/.ssh/id_ed25519`).
-- **Remote Docker Socket:** Path to the Docker socket on the remote machine (e.g. `/var/run/docker.sock`).
-
-The SSH tunnel is managed by the native C++ component (`SshTunnelManager`), which runs OpenSSH with `BatchMode=yes`, `ExitOnForwardFailure=yes`, and health checks via `ServerAliveInterval`.
-
-## Future Connection Methods
-
-A dedicated DockHub Agent is not currently supported. It may be considered in future releases based on user requirements.
-
-## Requirements
-
-- KDE Plasma 6.
-- Qt 6 with QtQuick/QML support.
-- C++ build environment and the required Qt/KDE development dependencies for building the native plugin.
-- Network connectivity to remote Docker API endpoints when connecting to remote servers.
-- Appropriate permissions to access local Docker Unix sockets.
-
-## Installation
-
-### From KDE Store
-
-1. Open Discover or visit the KDE Store.
-2. Search for **[DockHub](https://store.kde.org/p/2381533/)**.
-3. Select DockHub and install it.
-
-### From Source
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/aaryanvangari/dockhub.git
-cd dockhub
-```
-
-2. Follow the build and installation instructions in [DEVELOPMENT.md](./DEVELOPMENT.md).
-
-DockHub includes a native C++ QML plugin for local Unix socket communication. Make sure the native component is built and installed along with the plasmoid.
-
-### Manual Installation
-
-For installations that include the native plugin, follow the developer documentation to build and install the required components.
-
-Copying only the `contents` directory is not sufficient when the native plugin has not already been installed.
-
-## Usage
-
-### Adding a Server
-
-1. Right-click the DockHub applet.
-2. Select **Configure DockHub**.
-3. Open the **Servers** tab.
-4. Click **Add Server**.
-5. Configure the server:
-
-   - **Name:** A friendly name for the server (e.g. `Production`, `Development`).
-   - **Connection Type:** Select the appropriate connection method.
-   - **Host URL / Socket Path:** Enter the Docker API endpoint or local Unix socket path, depending on the selected connection type.
-   - **Enabled:** Enable or disable the server.
-   - **SSH Configuration** (SSH connections only): SSH host, port, username, identity file, and remote Docker socket path.
-
-6. Save the configuration.
-
-### Connecting to Docker
-
-**Remote Docker API**
-
-- Ensure the Docker API endpoint is accessible from your machine.
-- Configure the appropriate HTTP or HTTPS endpoint.
-- Ensure firewall rules permit the connection.
-
-**Docker Socket Proxy**
-
-- Configure the socket proxy on the remote Docker host.
-- Provide its HTTP or HTTPS endpoint.
-- Ensure the proxy allows the Docker API operations required by DockHub.
-
-**Local Docker**
-
-- Ensure Docker is running.
-- Select the correct rootful or rootless Unix socket.
-- Ensure the user running DockHub has permission to access the socket.
-
-**SSH Tunnel**
-
-- Ensure Docker is running on the remote machine and listening on the configured Unix socket path.
-- Ensure the SSH user has permission to access the remote Docker socket.
-- Provide a valid SSH identity file if required.
-- Ensure the SSH tunnel becomes ready before opening the server.
-
-### Using the Dashboard
-
-- **Server List:** View configured Docker servers, connection status and quick statistics.
-- **Container List:** Browse containers and their resource statistics.
-- **Resource Pages:** Explore the available Docker resources, including stacks, images, networks, volumes and events.
-- **Container Actions:** Perform supported container operations directly from the applet.
-
-## Configuration Options
-
-### General Settings
-
-- **Refresh Dashboard Every:** Configure the dashboard refresh interval.
-- **Refresh Usage Every:** Configure how frequently resource usage statistics are updated.
-- **Server Layouts:** Choose the layout for the servers list (`2 Columns`, `3 Columns`, `Overview`).
-- **Server Overview Refresh Interval:** Configure the refresh interval for server overview information.
-- **Show Server Images:** Control whether image information is displayed.
-- **Show Server Volumes:** Control whether volume information is displayed.
-- **Compact Layout:** Toggle compact layout for containers overview.
-- **Logs Font Size:** Choose the logs page font size.
-
-### Server Settings
-
-- **Name:** Custom display name for the server.
-- **Connection Type:** Select the connection method.
-- **Host URL / Socket Path:** Configure the endpoint or Unix socket path.
-- **Enabled:** Enable or disable the server.
-- **SSH Configuration** (SSH connections only): SSH host, port, username, identity file, and remote Docker socket path.
-
-## Troubleshooting
-
-### Server appears offline or unreachable
-
-- Verify that the Docker daemon is running.
-- Check that the configured endpoint or socket path is correct.
-- Verify network connectivity to remote servers.
-- Check firewall rules and proxy configuration.
-- For HTTPS connections, verify the TLS configuration.
-
-### Cannot connect to local Docker
-
-- Check Docker service status:
-
-```bash
-systemctl status docker
-```
-
-- For rootful Docker, verify the socket exists:
-
-```bash
-ls -l /var/run/docker.sock
-```
-
-- For rootless Docker, verify the socket exists:
-
-```bash
-ls -l "$XDG_RUNTIME_DIR/docker.sock"
-```
-
-- Check that the user running DockHub has permission to access the socket.
-
-### Cannot connect through a socket proxy
-
-- Verify that the socket proxy is running.
-- Check that the configured endpoint and port are correct.
-- Ensure the proxy permits the Docker API operations DockHub requires.
-- Check the proxy logs for errors.
-
-### Cannot read container statistics
-
-- Verify that the Docker daemon is responding correctly.
-- Check whether the configured connection method permits access to the required API endpoints.
-- Inspect Docker daemon and socket proxy logs for errors.
-
-### Empty server list
-
-- Open **Configure DockHub → Servers**.
-- Add a server with a valid connection configuration.
-- Ensure the server is enabled.
-- Refresh the dashboard.
-
-### SSH tunnel does not connect
-
-- Verify the SSH host is reachable and the port is correct.
-- Check that the SSH user has permission to access the remote Docker socket.
-- Verify the SSH identity file exists and has correct permissions.
-- Check that OpenSSH is installed (`ssh -V`).
-- Inspect terminal output for SSH errors.
-
-### Check the logs
-
-```bash
-journalctl --user -f -o cat _COMM=plasmashell | grep --line-buffered 'DockHub'
-```
+## Documentation
+
+- [Features](docs/features.md): Everything DockHub can do and more
+- [Connection Methods](docs/connections.md): How DockHub connects to different servers
+- [Install](docs/install.md): Installation process for DockHub via package managers, manual install and from source
+- [Configuration](docs/configuration.md): All options to configure and customize your experience in DockHub
+- [Troubleshooting](docs/troubleshooting.md): If you get any error probably we can help you out
+- [Usage](docs/usage.md): If you are new to DockHub this guides you to use it
+- [Release notes](./CHANGELOG.md): what changed in each version
+- [Development](./DEVELOPMENT.md): Everything needed to build, along with project structure and insight into dev process
+- [Architecture](./ARCHITECTURE.md): Trying to understand the inner works of DockHub then this is the place which explains architecture and more
+- [KDE Store Description](./STORE.md): KDE Store description
 
 ## License
 
@@ -363,8 +79,6 @@ See the [Developer Guide](./DEVELOPMENT.md) for development and build instructio
 - Original idea and implementation by Aaryan Vangari.
 - Built using the KDE Plasma Plasmoid framework.
 - Uses QtQuick/QML for the user interface.
-- Uses a native C++ QML plugin (`UnixSocketBridge`) for local Docker Unix socket communication and HTTP streaming.
-- Uses a native C++ QML plugin (`SshTunnelManager`) for SSH tunnel management and local port forwarding to remote Docker sockets.
 - Integrates with the Docker Engine API.
 
 ## Links

@@ -2,6 +2,7 @@ Source: dockhub
 Section: kde
 Priority: optional
 Maintainer: Aaryan Vangari <aaryanvangari@gmail.com>
+Homepage: https://dockhub.opensquares.in/
 Build-Depends:
  debhelper-compat (= 13),
  cmake,

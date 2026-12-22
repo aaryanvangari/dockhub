@@ -231,27 +231,30 @@ QQC2.Frame {
                         QQC2.ToolTip.visible: networkHover.hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     }
-                    Repeater {
-                        model: delegateRoot.portMappings.slice(0, 3)
-                        Item {
-                            required property var modelData
-                            implicitWidth: portTag.implicitWidth
-                            implicitHeight: portTag.implicitHeight
-                            Tag {
-                                id: portTag
-                                anchors.centerIn: parent
-                                text: modelData.label
-                                foregroundColor: Qt.alpha(Kirigami.Theme.textColor, 0.7)
-                                backgroundColor: delegateRoot.darkTheme ? Qt.alpha(Kirigami.Theme.textColor, 0.1) : Kirigami.Theme.alternateBackgroundColor
-                                fontPixelSize: delegateRoot.detailFontPixelSize
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: clipboard.content = modelData.copy
-                                QQC2.ToolTip.text: modelData.copy
-                                QQC2.ToolTip.visible: containsMouse
+                    Row {
+                        spacing: 2
+                        Repeater {
+                            model: delegateRoot.portMappings.slice(0, 3)
+                            Item {
+                                required property var modelData
+                                implicitWidth: portTag.implicitWidth
+                                implicitHeight: portTag.implicitHeight
+                                Tag {
+                                    id: portTag
+                                    anchors.centerIn: parent
+                                    text: modelData.label
+                                    foregroundColor: Qt.alpha(Kirigami.Theme.textColor, 0.7)
+                                    backgroundColor: delegateRoot.darkTheme ? Qt.alpha(Kirigami.Theme.textColor, 0.1) : Kirigami.Theme.alternateBackgroundColor
+                                    fontPixelSize: delegateRoot.detailFontPixelSize
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: clipboard.content = modelData.copy
+                                    QQC2.ToolTip.text: modelData.copy
+                                    QQC2.ToolTip.visible: containsMouse
+                                }
                             }
                         }
                     }

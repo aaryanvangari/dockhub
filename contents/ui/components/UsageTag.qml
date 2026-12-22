@@ -12,4 +12,5 @@ Tag {
     text: used ? Shared.Strings.used : Shared.Strings.unused
     foregroundColor: usageColor
     backgroundColor: Qt.alpha(usageColor, 0.16)
+    usageTag: true
 }

@@ -20,6 +20,12 @@ Kirigami.ScrollablePage {
     property color cfg_statusFailedDark: "#ff9a55"
     property color cfg_usageUsedColor: "#16833b"
     property color cfg_usageUnusedColor: "#b45309"
+    property color cfg_logBadLight: "#c62828"
+    property color cfg_logBadDark: "#ff7770"
+    property color cfg_logWarnLight: "#c57b23"
+    property color cfg_logWarnDark: "#ffc05c"
+    property color cfg_logDimLight: "#1769aa"
+    property color cfg_logDimDark: "#74baff"
 
     property color cfg_statusRunningLightDefault: "#16833b"
     property color cfg_statusRunningDarkDefault: "#6fe08a"
@@ -33,6 +39,13 @@ Kirigami.ScrollablePage {
     property color cfg_statusFailedDarkDefault: "#ff9a55"
     property color cfg_usageUsedColorDefault: "#16833b"
     property color cfg_usageUnusedColorDefault: "#b45309"
+    property color cfg_logBadLightDefault: "#c62828"
+    property color cfg_logBadDarkDefault: "#ff7770"
+    property color cfg_logWarnLightDefault: "#c57b23"
+    property color cfg_logWarnDarkDefault: "#ffc05c"
+    property color cfg_logDimLightDefault: "#1769aa"
+    property color cfg_logDimDarkDefault: "#74baff"
+    
 
     // Plasma initializes each config page with the complete configuration map.
     property int cfg_updateInterval: 30
@@ -92,6 +105,10 @@ Kirigami.ScrollablePage {
     readonly property string pausedLabel: i18n("Paused")
     readonly property string restartingLabel: i18n("Restarting")
     readonly property string failedLabel: i18n("Failed")
+    readonly property string logsColorsLabel: i18n("Logs colors")
+    readonly property string badLabel: i18n("Bad")
+    readonly property string warnLabel: i18n("Warn")
+    readonly property string dimLabel: i18n("Dim")
 
     ColumnLayout {
         anchors.left: parent.left
@@ -274,6 +291,93 @@ Kirigami.ScrollablePage {
                 wrapMode: Text.WordWrap
                 opacity: 0.75
                 text: page.colorFormatHelp
+            }
+
+            Kirigami.Separator {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: page.logsColorsLabel
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 5
+                columnSpacing: Kirigami.Units.largeSpacing * 2
+                rowSpacing: Kirigami.Units.largeSpacing
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label { text: page.badLabel; font.bold: true }
+                    RowLayout {
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            QQC2.Label { text: page.lightThemeLabel }
+                            ColorButton {
+                                id: badLight
+                                color: page.cfg_logBadLight
+                                onColorChanged: page.cfg_logBadLight = color
+                            }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            QQC2.Label { text: page.darkThemeLabel }
+                            ColorButton {
+                                id: badDark
+                                color: page.cfg_logBadDark
+                                onColorChanged: page.cfg_logBadDark = color
+                            }
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label { text: page.warnLabel; font.bold: true }
+                    RowLayout {
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            QQC2.Label { text: page.lightThemeLabel }
+                            ColorButton {
+                                id: warnLight
+                                color: page.cfg_logWarnLight
+                                onColorChanged: page.cfg_logWarnLight = color
+                            }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            QQC2.Label { text: page.darkThemeLabel }
+                            ColorButton {
+                                id: warnDark
+                                color: page.cfg_logWarnDark
+                                onColorChanged: page.cfg_logWarnDark = color
+                            }
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label { text: page.dimLabel; font.bold: true }
+                    RowLayout {
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            QQC2.Label { text: page.lightThemeLabel }
+                            ColorButton {
+                                id: dimLight
+                                color: page.cfg_logDimLight
+                                onColorChanged: page.cfg_logDimLight = color
+                            }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            QQC2.Label { text: page.darkThemeLabel }
+                            ColorButton {
+                                id: dimDark
+                                color: page.cfg_logDimDark
+                                onColorChanged: page.cfg_logDimDark = color
+                            }
+                        }
+                    }
+                }
             }
         }
     }

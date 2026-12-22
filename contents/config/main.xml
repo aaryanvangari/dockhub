@@ -108,6 +108,24 @@
   <entry name="usageUnusedColor" type="String">
       <default>#b45309</default>
   </entry>
+  <entry name="logBadLight" type="String">
+      <default>#c62828</default>
+  </entry>
+  <entry name="logBadDark" type="String">
+      <default>#ff7770</default>
+  </entry>
+  <entry name="logWarnLight" type="String">
+      <default>#c57b23</default>
+  </entry>
+  <entry name="logWarnDark" type="String">
+      <default>#ffc05c</default>
+  </entry>
+  <entry name="logDimLight" type="String">
+      <default>#1769aa</default>
+  </entry>
+  <entry name="logDimDark" type="String">
+      <default>#74baff</default>
+  </entry>
 </group>
 
 </kcfg>
