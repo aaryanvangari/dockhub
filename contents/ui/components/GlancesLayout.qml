@@ -5,6 +5,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.kirigami as Kirigami
+import "../IconNames.js" as IconNames
 import "../shared" as Shared
 import "." as Components
 
@@ -15,11 +16,30 @@ ColumnLayout {
     property var glancesData
     property bool showImages: false
     property bool showVolumes: false
+    property bool showMoreDetails: false
 
     signal moreClicked()
 
     Layout.fillWidth: true
     spacing: Kirigami.Units.smallSpacing
+
+    function uptime(seconds) {
+        seconds = Math.max(0, Math.floor(seconds));
+    
+        if (seconds >= 604800)
+            return Math.floor(seconds / 604800) + "w";
+        if (seconds >= 86400)
+            return Math.floor(seconds / 86400) + "d";
+        if (seconds >= 3600)
+            return Math.floor(seconds / 3600) + "h";
+        return Math.max(1, Math.floor(seconds / 60)) + "m";
+    }
+
+    function getUptimeText(uptime) {
+        if (uptime && uptime.seconds !== undefined) {
+            return uptime.seconds === null ? Shared.Strings.metricUnavailable : root.uptime(root.glancesData.uptime.seconds)
+        }
+    }
 
     function utilizationColor(value) {
         if (!isFinite(value)) return Kirigami.Theme.textColor;
@@ -28,10 +48,43 @@ ColumnLayout {
         if (value < 90) return "#e87500";
         return Kirigami.Theme.negativeTextColor;
     }
-    function memoryText(bytes) {
+    function memoryText(memory) {
+        let memoryUsage = ""
+        if (memory !== null && memory !== undefined) {
+            memoryUsage = memory.used !== null && memory.total !== null
+                    ? root.memoryBytesToGb(memory.used) + " / " + root.memoryBytesToGb(memory.total) + " " + Shared.Strings.gibibyteUnit
+                    : ""
+        }
+        
+        return memoryUsage
+    }
+    function swapText(swap) {
+        let swapUsage = ""
+        if (swap !== null && swap !== undefined) {
+            swapUsage = swap.used !== null && swap.total !== undefined
+                    ? root.memoryBytesToGb(swap.used) + " / " + root.memoryBytesToGb(swap.total) + " " + Shared.Strings.gibibyteUnit
+                    : ""
+        }
+        
+        return swapUsage
+    }
+    function memoryBytesToGb(bytes) {
         return bytes !== null && bytes !== undefined && isFinite(Number(bytes))
-                ? (Number(bytes) / (1024 * 1024 * 1024)).toFixed(1) + " " + Shared.Strings.gibibyteUnit
-                : "";
+                ? (Number(bytes) / (1024 * 1024 * 1024)).toFixed(1) : "";
+    }
+    function cpuHzToGhz(hz) {
+        return hz !== null && hz !== undefined && isFinite(Number(hz))
+                ? (Number(hz) / (1024 * 1024 * 1024)).toFixed(1) : "";
+    }
+    function cpuText(quicklook) {
+        if (quicklook !== null && quicklook !== undefined) {
+            const cores = Shared.Strings.valueLabel(
+                Shared.Strings.cores,
+                (quicklook.cpu_log_core + "L" + " / " + quicklook.cpu_phys_core + "P")
+            )
+            const ghzs = root.cpuHzToGhz(quicklook.cpu_hz_current) + " / " + root.cpuHzToGhz(quicklook.cpu_hz) + " " + Shared.Strings.gibihzUnit
+            return cores + "\n" + ghzs
+        }
     }
     function statusText(status) {
         if (status === "connecting") return Shared.Strings.glancesConnecting;
@@ -51,105 +104,182 @@ ColumnLayout {
         return Kirigami.Theme.negativeTextColor;
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
-
-        Components.CircularMetric {
-            visible: root.server.glancesEnabled
-            Layout.preferredWidth: 76
-            title: Shared.Strings.cpuLabel
-            value: Number.isFinite(root.glancesData.cpu.percent) ? root.glancesData.cpu.percent : NaN
-            indicatorColor: root.utilizationColor(value)
-            loading: root.glancesData.status === "connecting"
-            subtitle: Shared.Strings.valueLabel(
-                Shared.Strings.cores,
-                root.glancesData.logicalCpuCount || root.server.cores
-            )
-        }
-
-        Components.CircularMetric {
-            visible: root.server.glancesEnabled
-            Layout.preferredWidth: 90
-            title: Shared.Strings.memory
-            value: Number.isFinite(root.glancesData.memory.percent) ? root.glancesData.memory.percent : NaN
-            indicatorColor: root.utilizationColor(value)
-            loading: root.glancesData.status === "connecting"
-            subtitle: root.glancesData.memory.used !== null && root.glancesData.memory.total !== null
-                    ? root.memoryText(root.glancesData.memory.used) + " / " + root.memoryText(root.glancesData.memory.total)
-                    : ""
-        }
-
-        Components.CircularMetric {
-            visible: root.server.glancesEnabled
-            Layout.preferredWidth: 90
-            title: Shared.Strings.gpu
-            value: root.glancesData.gpu !== null ? root.glancesData.gpu.proc_percent: NaN
-            indicatorColor: root.utilizationColor(value)
-            loading: root.glancesData.status === "connecting"
-            subtitle: root.glancesData.gpu !== null ? "VRAM: "+(root.glancesData.gpu.mem_percent) + "%" : "0%"
-        }
-
-        ColumnLayout {
-            visible: root.server.glancesEnabled
-            Layout.preferredWidth: 84
-            Layout.maximumWidth: 84
-            spacing: 2
-            PlasmaComponents.Label {
-                Layout.alignment: Qt.AlignHCenter
-                text: Shared.Strings.loadAverage
-                font.bold: true
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-            }
+    ColumnLayout {
+        RowLayout {
+            visible: root.server.online
+            Layout.fillWidth: true
             RowLayout {
-                Layout.fillWidth: true
+                visible: root.server.glancesEnabled
                 spacing: 4
-                ColumnLayout {
-                    spacing: 2
-                    PlasmaComponents.Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: root.glancesData.load.min1 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min1).toFixed(1)
-                        color: root.loadColor(root.glancesData.load.min1)
-                        font.bold: true
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
-                    }
-                    PlasmaComponents.Label { Layout.alignment: Qt.AlignHCenter; text: Shared.Strings.oneMinute; font.pointSize: Kirigami.Theme.smallFont.pointSize; opacity: 0.75 }
+                Rectangle {
+                    Layout.preferredWidth: 7
+                    Layout.preferredHeight: 7
+                    radius: width / 2
+                    color: root.glancesData.status === "connected" ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
                 }
-                ColumnLayout {
-                    spacing: 2
-                    PlasmaComponents.Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: root.glancesData.load.min5 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min5).toFixed(1)
-                        color: root.loadColor(root.glancesData.load.min5)
-                        font.bold: true
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
-                    }
-                    PlasmaComponents.Label { Layout.alignment: Qt.AlignHCenter; text: Shared.Strings.fiveMinutes; font.pointSize: Kirigami.Theme.smallFont.pointSize; opacity: 0.75 }
+                PlasmaComponents.Label { text: Shared.Strings.glances; font.pointSize: Kirigami.Theme.smallFont.pointSize }
+            }
+        }
+        ColumnLayout {
+            id: glancesContainer
+            RowLayout {
+                id: glancesMetrics
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+        
+                Components.CircularMetric {
+                    visible: root.server.glancesEnabled
+                    Layout.preferredWidth: 76
+                    title: Shared.Strings.cpuLabel
+                    value: Number.isFinite(root.glancesData.cpu.percent) ? root.glancesData.cpu.percent : NaN
+                    indicatorColor: root.utilizationColor(value)
+                    loading: root.glancesData.status === "connecting"
+                    subtitle: root.glancesData && root.glancesData.quicklook ? root.cpuText(root.glancesData && root.glancesData.quicklook) : ""
                 }
-                ColumnLayout {
-                    spacing: 2
+        
+                Components.CircularMetric {
+                    visible: root.server.glancesEnabled
+                    Layout.preferredWidth: 90
+                    title: Shared.Strings.memory
+                    value: Number.isFinite(root.glancesData.memory.percent) ? root.glancesData.memory.percent : NaN
+                    indicatorColor: root.utilizationColor(value)
+                    loading: root.glancesData.status === "connecting"
+                    subtitle: root.glancesData && root.glancesData.memory ? root.memoryText(root.glancesData.memory) : ""
+                }
+        
+                Components.CircularMetric {
+                    visible: root.server.glancesEnabled
+                    Layout.preferredWidth: 90
+                    title: Shared.Strings.swap
+                    value: root.glancesData.swap && root.glancesData.swap.percent ? Number.isFinite(root.glancesData.swap.percent) ? root.glancesData.swap.percent : NaN : NaN
+                    indicatorColor: root.utilizationColor(value)
+                    loading: root.glancesData.status === "connecting"
+                    subtitle: root.glancesData && root.glancesData.swap ? root.swapText(root.glancesData.swap) : ""
+                }
+        
+                Components.CircularMetric {
+                    visible: root.server.glancesEnabled
+                    Layout.preferredWidth: 90
+                    title: Shared.Strings.gpu
+                    value: root.glancesData.gpu && root.glancesData.gpu.proc_percent !== null ? root.glancesData.gpu.proc_percent : NaN
+                    indicatorColor: root.utilizationColor(value)
+                    loading: root.glancesData.status === "connecting"
+                    subtitle: root.glancesData.gpu && root.glancesData.gpu.mem_percent !== null ? "VRAM: " + root.glancesData.gpu.mem_percent + "%" : "0%"
+                }
+            }
+        
+            RowLayout {
+                id: loadAverage
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+                RowLayout {
                     PlasmaComponents.Label {
                         Layout.alignment: Qt.AlignHCenter
-                        text: root.glancesData.load.min15 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min15).toFixed(1)
-                        color: root.loadColor(root.glancesData.load.min15)
-                        font.bold: true
+                        text: Shared.Strings.loadAverage
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
                     }
-                    PlasmaComponents.Label { Layout.alignment: Qt.AlignHCenter; text: Shared.Strings.fifteenMinutes; font.pointSize: Kirigami.Theme.smallFont.pointSize; opacity: 0.75 }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+                        ColumnLayout {
+                            spacing: 2
+                            PlasmaComponents.Label {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: root.glancesData.load.min1 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min1).toFixed(1)
+                                color: root.loadColor(root.glancesData.load.min1)
+                                font.bold: true
+                                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            }
+                        }
+                        ColumnLayout {
+                            spacing: 2
+                            PlasmaComponents.Label {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: root.glancesData.load.min5 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min5).toFixed(1)
+                                color: root.loadColor(root.glancesData.load.min5)
+                                font.bold: true
+                                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            }
+                        }
+                        ColumnLayout {
+                            spacing: 2
+                            PlasmaComponents.Label {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: root.glancesData.load.min15 === null ? Shared.Strings.metricUnavailable : Number(root.glancesData.load.min15).toFixed(1)
+                                color: root.loadColor(root.glancesData.load.min15)
+                                font.bold: true
+                                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            }
+                        }
+                    }
+                }
+                RowLayout {
+                    RowLayout {
+                        id: uptime
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.smallSpacing
+                        PlasmaComponents.Label {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: Shared.Strings.uptime
+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            ColumnLayout {
+                                spacing: 2
+                                PlasmaComponents.Label {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    text: root.glancesData && root.glancesData.uptime ? root.getUptimeText(root.glancesData.uptime) : ""
+                                    font.bold: true
+                                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
 
-        ColumnLayout {
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 1
+        color: Qt.alpha(Kirigami.Theme.textColor, 0.25)
+    }
+
+    ColumnLayout {
+        RowLayout {
+            visible: root.server.online
+            Layout.fillWidth: true
+            RowLayout {
+                spacing: 4
+                Rectangle {
+                    Layout.preferredWidth: 7
+                    Layout.preferredHeight: 7
+                    radius: width / 2
+                    color: root.server.online ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+                }
+                PlasmaComponents.Label {
+                    text: Shared.Strings.docker;
+                    font.bold: true
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                }
+            }
+            PlasmaComponents.ToolButton {
+                text: "..."
+                display: QQC2.AbstractButton.TextOnly
+                Accessible.name: Shared.Strings.more
+                PlasmaComponents.ToolTip.text: Shared.Strings.more
+                PlasmaComponents.ToolTip.visible: hovered
+                onClicked: root.showMoreDetails = !root.showMoreDetails
+            }
+        }
+        RowLayout {
             visible: root.server.online
             Layout.fillWidth: true
             Layout.minimumWidth: 100
             spacing: 2
-            PlasmaComponents.Label {
-                text: Shared.Strings.docker
-                font.bold: true
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-            }
             PlasmaComponents.Label {
                 Layout.fillWidth: true
                 text: Shared.Strings.valueLabel(Shared.Strings.containersLabel, root.server.running + "/" + root.server.containers)
@@ -179,39 +309,85 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
+    Loader {
         Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
 
-        RowLayout {
-            visible: root.server.glancesEnabled
-            spacing: 4
-            Rectangle {
-                Layout.preferredWidth: 7
-                Layout.preferredHeight: 7
-                radius: width / 2
-                color: root.glancesData.status === "connected" ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+        active: root.showMoreDetails
+        visible: active
+
+        sourceComponent: Component {
+            GridLayout {
+                Layout.fillWidth: true
+
+                columns: 2
+                columnSpacing: 12
+                rowSpacing: 4
+
+                Components.ServerMetric {
+                    iconName: IconNames.operatingSystem
+                    metricText: Shared.Strings.valueLabel(
+                        Shared.Strings.operatingSystem,
+                        root.server.operatingSystem
+                    )
+                }
+
+                Components.ServerMetric {
+                    iconName: IconNames.kernelVersion
+                    metricText: Shared.Strings.valueLabel(
+                        Shared.Strings.kernelVersion,
+                        root.server.kernelVersion
+                    )
+                }
+
+                Components.ServerMetric {
+                    iconName: IconNames.driver
+                    metricText: Shared.Strings.valueLabel(
+                        Shared.Strings.driver,
+                        root.server.driver
+                    )
+                }
+
+                Components.ServerMetric {
+                    iconName: IconNames.logDriver
+                    metricText: Shared.Strings.valueLabel(
+                        Shared.Strings.logDriver,
+                        root.server.logDriver
+                    )
+                }
+
+                Components.ServerMetric {
+                    iconName: IconNames.dockerRootDir
+                    metricText: Shared.Strings.valueLabel(
+                        Shared.Strings.dockerRootDir,
+                        root.server.dockerRootDir
+                    )
+                    tooltipEnabled: true
+                }
+
+                Components.ServerMetric {
+                    iconName: IconNames.serverVersion
+                    metricText: Shared.Strings.valueLabel(
+                        Shared.Strings.serverVersion,
+                        root.server.serverVersion
+                    )
+                }
+
+                Components.ServerMetric {
+                    iconName: IconNames.apiVersion
+                    metricText: Shared.Strings.valueLabel(
+                        Shared.Strings.apiVersion,
+                        root.server.apiVersion
+                    )
+                }
+
+                Components.ServerMetric {
+                    iconName: IconNames.minApiVersion
+                    metricText: Shared.Strings.valueLabel(
+                        Shared.Strings.minApiVersion,
+                        root.server.minApiVersion
+                    )
+                }
             }
-            PlasmaComponents.Label { text: Shared.Strings.glances; font.pointSize: Kirigami.Theme.smallFont.pointSize }
-        }
-        RowLayout {
-            spacing: 4
-            Rectangle {
-                Layout.preferredWidth: 7
-                Layout.preferredHeight: 7
-                radius: width / 2
-                color: root.server.online ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
-            }
-            PlasmaComponents.Label { text: Shared.Strings.docker; font.pointSize: Kirigami.Theme.smallFont.pointSize }
-        }
-        Item { Layout.fillWidth: true }
-        PlasmaComponents.ToolButton {
-            text: "..."
-            display: QQC2.AbstractButton.TextOnly
-            Accessible.name: Shared.Strings.more
-            PlasmaComponents.ToolTip.text: Shared.Strings.more
-            PlasmaComponents.ToolTip.visible: hovered
-            onClicked: root.moreClicked()
         }
     }
 }

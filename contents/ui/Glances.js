@@ -54,3 +54,7 @@ function getCpu(baseUrl, callback) { request(baseUrl, "/api/5/cpu", callback); }
 function getMemory(baseUrl, callback) { request(baseUrl, "/api/5/mem", callback); }
 function getGpu(baseUrl, callback) { request(baseUrl, "/api/5/gpu", callback); }
 function getLoad(baseUrl, callback) { request(baseUrl, "/api/5/load", callback); }
+function getQuicklook(baseUrl, callback) { request(baseUrl, "/api/5/quicklook", callback); }
+function getUptime(baseUrl, callback) { request(baseUrl, "/api/5/uptime", callback); }
+function getSwap(baseUrl, callback) { request(baseUrl, "/api/5/memswap", callback); }
+

@@ -274,8 +274,12 @@ Item {
             cpu: { percent: null },
             gpu: { proc_percent: null, mem_percent: null },
             memory: { total: null, used: null, available: null, percent: null },
+            swap: { total: null, used: null, free: null, percent: null },
             load: { min1: null, min5: null, min15: null },
+            quicklook: { cpu_hz: null, cpu_hz_current: null, cpu_log_cores: null, cpu_phys_cores: null },
+            uptime: { seconds: null },
             logicalCpuCount: null,
+            physicalCpuCount: null,
             error: ""
         };
     }
@@ -372,9 +376,46 @@ Item {
                 });
                 const update = {};
                 if (Object.keys(load).length) update.load = Object.assign({}, page.glancesStateFor(serverId).load, load);
-                const cpuCount = d.cpucore;
-                if (cpuCount !== undefined && cpuCount !== null && isFinite(Number(cpuCount))) update.logicalCpuCount = Number(cpuCount);
                 if (Object.keys(update).length) page.updateGlancesServer(serverId, update);
+            }
+            completed(result);
+        });
+        Glances.getQuicklook(server.glancesUrl, function(result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl)) return;
+            if (result.success && result.data) {
+                const m = result.data;
+                const current = page.glancesStateFor(serverId).quicklook;
+                const values = {};
+                ["cpu_hz", "cpu_hz_current", "cpu_log_core", "cpu_phys_core"].forEach(function(key) {
+                    if (m[key] !== undefined && m[key] !== null && isFinite(Number(m[key]))) values[key] = Number(m[key]);
+                });
+                if (Object.keys(values).length) page.updateGlancesServer(serverId, { quicklook: Object.assign({}, current, values) });
+            }
+            completed(result);
+        });
+        Glances.getSwap(server.glancesUrl, function(result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl)) return;
+            if (result.success && result.data) {
+                const m = result.data;
+                const current = page.glancesStateFor(serverId).swap;
+                const values = {};
+                ["total", "used", "free", "percent"].forEach(function(key) {
+                    if (m[key] !== undefined && m[key] !== null && isFinite(Number(m[key]))) values[key] = Number(m[key]);
+                });
+                if (Object.keys(values).length) page.updateGlancesServer(serverId, { swap: Object.assign({}, current, values) });
+            }
+            completed(result);
+        });
+        Glances.getUptime(server.glancesUrl, function(result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl)) return;
+            if (result.success && result.data) {
+                const m = result.data;
+                const current = page.glancesStateFor(serverId).uptime;
+                const values = {};
+                ["seconds"].forEach(function(key) {
+                    if (m[key] !== undefined && m[key] !== null && isFinite(Number(m[key]))) values[key] = Number(m[key]);
+                });
+                if (Object.keys(values).length) page.updateGlancesServer(serverId, { uptime: Object.assign({}, current, values) });
             }
             completed(result);
         });
