@@ -92,6 +92,8 @@ Kirigami.ScrollablePage {
     property int cfg_serverLayoutDefault: 1
     property int cfg_largeServerStatsInterval: 120
     property int cfg_largeServerStatsIntervalDefault: 120
+    property int cfg_glancesUpdateInterval: 10
+    property int cfg_glancesUpdateIntervalDefault: 10
 
     readonly property string statusColorsLabel: i18n("Container status colors")
     readonly property string usageTagColorsLabel: i18n("Usage tag colors")

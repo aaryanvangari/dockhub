@@ -2040,7 +2040,7 @@ Item {
     }
 
     Timer {
-        interval: 5000
+        interval: Math.max(1, page.configuration.glancesUpdateInterval || 10) * 1000
         running: true
         repeat: true
         onTriggered: page.refreshAllGlances()

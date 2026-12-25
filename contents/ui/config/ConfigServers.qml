@@ -59,6 +59,8 @@ Kirigami.ScrollablePage {
     property string cfg_serversDefault: "[]"
     property int cfg_largeServerStatsInterval: 1
     property int cfg_largeServerStatsIntervalDefault: 120
+    property int cfg_glancesUpdateInterval: 10
+    property int cfg_glancesUpdateIntervalDefault: 10
 
     // Settings owned by the Colors page, accepted when Plasma initializes all pages.
     property string cfg_statusRunningLight: "#16833b"

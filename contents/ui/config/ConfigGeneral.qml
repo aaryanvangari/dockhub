@@ -28,6 +28,7 @@ Kirigami.ScrollablePage {
     property alias cfg_showDetailedMetadataRow: detailedMetadataRowCheck.checked
     property alias cfg_serverLayout: serverLayoutComboBox.currentIndex
     property alias cfg_largeServerStatsInterval: largeServerStatsIntervalSpin.value
+    property alias cfg_glancesUpdateInterval: glancesUpdateIntervalSpin.value
 
     // Plasma may initialize each page with the complete configuration map.
     property string cfg_statusRunningLight: "#16833b"
@@ -90,6 +91,7 @@ Kirigami.ScrollablePage {
     property bool cfg_showDetailedMetadataRowDefault: true
     property int cfg_serverLayoutDefault: 0
     property int cfg_largeServerStatsIntervalDefault: 120
+    property int cfg_glancesUpdateIntervalDefault: 10
 
     readonly property string generalLabel: i18n("General")
     readonly property string refreshDashboardEveryLabel: i18n("Refresh dashboard every")
@@ -137,6 +139,8 @@ Kirigami.ScrollablePage {
     readonly property string serverLayoutIcons: i18n("Overview")
     readonly property string largeServerStatsIntervalLabel: i18n("Refresh stats for large servers every")
     readonly property string largeServerStatsWarning: i18n("Less frequent updates reduce network traffic and server load,\n but container statistics may become less current.\n Expanding a container still refreshes its statistics every 5 seconds.")
+    readonly property string glancesLabel: i18n("Glances")
+    readonly property string glancesRefreshLabel: i18n("Refresh Glances every")
 
     ColumnLayout {
         anchors.left: parent.left
@@ -320,6 +324,27 @@ Kirigami.ScrollablePage {
                 font: Kirigami.Theme.smallFont
                 wrapMode: Text.WordWrap
                 opacity: 0.75
+            }
+
+            Kirigami.Separator {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: page.glancesLabel
+            }
+
+            QQC2.SpinBox {
+                id: glancesUpdateIntervalSpin
+                Kirigami.FormData.label: page.glancesRefreshLabel
+                from: 1
+                to: 3600
+                editable: true
+
+                textFromValue: function(value) {
+                    return value + page.secondsSuffix;
+                }
+
+                valueFromText: function(text) {
+                    return parseInt(text);
+                }
             }
 
             Kirigami.Separator {

@@ -130,7 +130,7 @@ ColumnLayout {
                     }
                     Components.TimerMetric {
                         size: 18
-                        refreshInterval: 5
+                        refreshInterval: page.configuration.glancesUpdateInterval || 10
                         lastUpdatedTimestamp: root.glancesData.lastUpdated || 0
                     }
                 }

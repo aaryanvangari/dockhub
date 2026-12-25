@@ -126,6 +126,9 @@
   <entry name="logDimDark" type="String">
       <default>#74baff</default>
   </entry>
+  <entry name="glancesUpdateInterval" type="Int">
+    <default>10</default>
+  </entry>
 </group>
 
 </kcfg>
