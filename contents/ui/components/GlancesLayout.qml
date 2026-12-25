@@ -125,7 +125,7 @@ ColumnLayout {
                 Item { Layout.fillWidth: true }  // spacer
                 RowLayout {
                     PlasmaComponents.Label {
-                        text: "Refreshes in"
+                        text: Shared.Strings.refreshesIn
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
                     }
                     Components.TimerMetric {
@@ -294,7 +294,7 @@ ColumnLayout {
                 }
                 RowLayout {
                     PlasmaComponents.Label {
-                        text: "Refreshes in"
+                        text: Shared.Strings.refreshesIn
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
                     }
                     Components.TimerMetric {

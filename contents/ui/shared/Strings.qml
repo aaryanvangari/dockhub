@@ -199,6 +199,7 @@ QtObject {
     readonly property string percentUnit: i18n("%")
     readonly property string metricUnavailable: i18n("—")
     readonly property string dismissMessage: i18n("Dismiss message")
+    readonly property string refreshesIn: i18n("Refreshes in")
     
     function valueLabel(label, value) {
         return label + ": " + String(value);
