@@ -674,6 +674,10 @@ Item {
                 continue;
             }
 
+            page.updateDashboardServer(serverIndex, server.url, {
+                lastUpdated: Date.now()
+            });
+
             DockerApi.info(server, function (result) {
                 if (result.success && result.data) {
                     const info = result.data;

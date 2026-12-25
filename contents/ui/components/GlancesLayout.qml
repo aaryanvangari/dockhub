@@ -108,16 +108,32 @@ ColumnLayout {
         RowLayout {
             visible: root.server.online
             Layout.fillWidth: true
-            RowLayout {
+            FlexboxLayout {
                 visible: root.server.glancesEnabled
-                spacing: 4
-                Rectangle {
-                    Layout.preferredWidth: 7
-                    Layout.preferredHeight: 7
-                    radius: width / 2
-                    color: root.glancesData.status === "connected" ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+                RowLayout {
+                    Rectangle {
+                        Layout.preferredWidth: 7
+                        Layout.preferredHeight: 7
+                        radius: width / 2
+                        color: root.glancesData.status === "connected" ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+                    }
+                    PlasmaComponents.Label {
+                        text: Shared.Strings.glances
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    }    
                 }
-                PlasmaComponents.Label { text: Shared.Strings.glances; font.pointSize: Kirigami.Theme.smallFont.pointSize }
+                Item { Layout.fillWidth: true }  // spacer
+                RowLayout {
+                    PlasmaComponents.Label {
+                        text: "Refreshes in"
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    }
+                    Components.TimerMetric {
+                        size: 18
+                        refreshInterval: 5
+                        lastUpdatedTimestamp: root.glancesData.lastUpdated || 0
+                    }
+                }
             }
         }
         ColumnLayout {
@@ -254,25 +270,39 @@ ColumnLayout {
             Layout.fillWidth: true
             RowLayout {
                 spacing: 4
-                Rectangle {
-                    Layout.preferredWidth: 7
-                    Layout.preferredHeight: 7
-                    radius: width / 2
-                    color: root.server.online ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+                RowLayout {
+                    Rectangle {
+                        Layout.preferredWidth: 7
+                        Layout.preferredHeight: 7
+                        radius: width / 2
+                        color: root.server.online ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+                    }
+                    PlasmaComponents.Label {
+                        text: Shared.Strings.docker
+                        font.bold: true
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    }   
                 }
-                PlasmaComponents.Label {
-                    text: Shared.Strings.docker;
-                    font.bold: true
-                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                Item { Layout.fillWidth: true }  // spacer
+                PlasmaComponents.ToolButton {
+                    text: "..."
+                    display: QQC2.AbstractButton.TextOnly
+                    Accessible.name: Shared.Strings.more
+                    PlasmaComponents.ToolTip.text: Shared.Strings.more
+                    PlasmaComponents.ToolTip.visible: hovered
+                    onClicked: root.showMoreDetails = !root.showMoreDetails
                 }
-            }
-            PlasmaComponents.ToolButton {
-                text: "..."
-                display: QQC2.AbstractButton.TextOnly
-                Accessible.name: Shared.Strings.more
-                PlasmaComponents.ToolTip.text: Shared.Strings.more
-                PlasmaComponents.ToolTip.visible: hovered
-                onClicked: root.showMoreDetails = !root.showMoreDetails
+                RowLayout {
+                    PlasmaComponents.Label {
+                        text: "Refreshes in"
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    }
+                    Components.TimerMetric {
+                        size: 18
+                        refreshInterval: page.configuration.serverOverviewRefreshInterval || 45
+                        lastUpdatedTimestamp: root.server.lastUpdated || 0
+                    }   
+                }
             }
         }
         RowLayout {
