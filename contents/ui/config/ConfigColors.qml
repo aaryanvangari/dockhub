@@ -26,6 +26,14 @@ Kirigami.ScrollablePage {
     property color cfg_logWarnDark: "#ffc05c"
     property color cfg_logDimLight: "#1769aa"
     property color cfg_logDimDark: "#74baff"
+    property string cfg_glancesResourceUtilizationColorLessThan50: "#4aba7a"
+    property string cfg_glancesResourceUtilizationColorLessThan75: "#d6a500"
+    property string cfg_glancesResourceUtilizationColorLessThan90: "#e87500"
+    property string cfg_glancesResourceUtilizationColorGreaterThan90: "#da4453"
+    property string cfg_glancesLoadColorLessThan_5: "#4aba7a"
+    property string cfg_glancesLoadColorLessThan0_75: "#d6a500"
+    property string cfg_glancesLoadColorLessThan1: "#e87500"
+    property string cfg_glancesLoadColorGreaterThan1: "#da4453"
 
     property color cfg_statusRunningLightDefault: "#16833b"
     property color cfg_statusRunningDarkDefault: "#6fe08a"
@@ -45,7 +53,14 @@ Kirigami.ScrollablePage {
     property color cfg_logWarnDarkDefault: "#ffc05c"
     property color cfg_logDimLightDefault: "#1769aa"
     property color cfg_logDimDarkDefault: "#74baff"
-    
+    property string cfg_glancesResourceUtilizationColorLessThan50Default: "#4aba7a"
+    property string cfg_glancesResourceUtilizationColorLessThan75Default: "#d6a500"
+    property string cfg_glancesResourceUtilizationColorLessThan90Default: "#e87500"
+    property string cfg_glancesResourceUtilizationColorGreaterThan90Default: "#da4453"
+    property string cfg_glancesLoadColorLessThan_5Default: "#4aba7a"
+    property string cfg_glancesLoadColorLessThan0_75Default: "#d6a500"
+    property string cfg_glancesLoadColorLessThan1Default: "#e87500"
+    property string cfg_glancesLoadColorGreaterThan1Default: "#da4453"
 
     // Plasma initializes each config page with the complete configuration map.
     property int cfg_updateInterval: 30
@@ -111,6 +126,17 @@ Kirigami.ScrollablePage {
     readonly property string badLabel: i18n("Bad")
     readonly property string warnLabel: i18n("Warn")
     readonly property string dimLabel: i18n("Dim")
+    readonly property string glancesColorsLabel: i18n("Glances colors")
+    readonly property string glancesResourceUtilizationLabel: i18n("Resources Utilization")
+    readonly property string glancesLoadLabel: i18n("Load")
+    readonly property string glancesResourceUtilizationLessThan50Label: i18n("Less than 50")
+    readonly property string glancesResourceUtilizationLessThan75Label: i18n("Less than 75")
+    readonly property string glancesResourceUtilizationLessThan90Label: i18n("Less than 90")
+    readonly property string glancesResourceUtilizationGreaterThan90Label: i18n("Greater than 90")
+    readonly property string glancesLoadLessThan50Label: i18n("Less than .50")
+    readonly property string glancesLoadLessThan75Label: i18n("Less than .75")
+    readonly property string glancesLoadLessThan1Label: i18n("Less than 1")
+    readonly property string glancesLoadGreaterThan1Label: i18n("Greater than 1")
 
     ColumnLayout {
         anchors.left: parent.left
@@ -378,6 +404,119 @@ Kirigami.ScrollablePage {
                                 onColorChanged: page.cfg_logDimDark = color
                             }
                         }
+                    }
+                }
+            }
+
+            Kirigami.Separator {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: page.glancesColorsLabel
+            }
+
+            QQC2.Label {
+                Layout.fillWidth: true
+                text: page.glancesResourceUtilizationLabel
+                font.bold: true
+            }
+            
+            RowLayout {
+                spacing: Kirigami.Units.largeSpacing
+                RowLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label {
+                        text: page.glancesResourceUtilizationLessThan50Label
+                    }
+                    ColorButton {
+                        id: resourceUtilizationLessThan50
+                        color: page.cfg_glancesResourceUtilizationColorLessThan50
+                        onColorChanged: page.cfg_glancesResourceUtilizationColorLessThan50 = color
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label {
+                        text: page.glancesResourceUtilizationLessThan75Label
+                    }
+                    ColorButton {
+                        id: resourceUtilizationLessThan75
+                        color: page.cfg_glancesResourceUtilizationColorLessThan75
+                        onColorChanged: page.cfg_glancesResourceUtilizationColorLessThan75 = color
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label {
+                        text: page.glancesResourceUtilizationLessThan90Label
+                    }
+                    ColorButton {
+                        id: resourceUtilizationLessThan90
+                        color: page.cfg_glancesResourceUtilizationColorLessThan90
+                        onColorChanged: page.cfg_glancesResourceUtilizationColorLessThan90 = color
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label {
+                        text: page.glancesResourceUtilizationGreaterThan90Label
+                    }
+                    ColorButton {
+                        id: resourceUtilizationGreaterThan90
+                        color: page.cfg_glancesResourceUtilizationColorGreaterThan90
+                        onColorChanged: page.cfg_glancesResourceUtilizationColorGreaterThan90 = color
+                    }
+                }
+            }
+
+            QQC2.Label {
+                Layout.fillWidth: true
+                text: page.glancesLoadLabel
+                font.bold: true
+            }
+            
+            RowLayout {
+                spacing: Kirigami.Units.largeSpacing
+                RowLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label {
+                        text: page.glancesLoadLessThan50Label
+                    }
+                    ColorButton {
+                        id: loadLessThan50
+                        color: page.cfg_glancesLoadColorLessThan_5
+                        onColorChanged: page.cfg_glancesLoadColorLessThan_5 = color
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label {
+                        text: page.glancesLoadLessThan75Label
+                    }
+                    ColorButton {
+                        id: loadLessThan75
+                        color: page.cfg_glancesLoadColorLessThan0_75
+                        onColorChanged: page.cfg_glancesLoadColorLessThan0_75 = color
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label {
+                        text: page.glancesLoadLessThan1Label
+                    }
+                    ColorButton {
+                        id: loadLessThan1
+                        color: page.cfg_glancesLoadColorLessThan1
+                        onColorChanged: page.cfg_glancesLoadColorLessThan1 = color
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    QQC2.Label {
+                        text: page.glancesLoadGreaterThan1Label
+                    }
+                    ColorButton {
+                        id: loadGreaterThan1
+                        color: page.cfg_glancesLoadColorGreaterThan1
+                        onColorChanged: page.cfg_glancesLoadColorGreaterThan1 = color
                     }
                 }
             }

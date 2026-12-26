@@ -129,6 +129,30 @@
   <entry name="glancesUpdateInterval" type="Int">
     <default>10</default>
   </entry>
+  <entry name="glancesResourceUtilizationColorLessThan50" type="String">
+      <default>#4aba7a</default>
+  </entry>
+  <entry name="glancesResourceUtilizationColorLessThan75" type="String">
+      <default>#d6a500</default>
+  </entry>
+  <entry name="glancesResourceUtilizationColorLessThan90" type="String">
+      <default>#e87500</default>
+  </entry>
+  <entry name="glancesResourceUtilizationColorGreaterThan90" type="String">
+      <default>#da4453</default>
+  </entry>
+  <entry name="glancesLoadColorLessThan_5" type="String">
+      <default>#4aba7a</default>
+  </entry>
+  <entry name="glancesLoadColorLessThan0_75" type="String">
+      <default>#d6a500</default>
+  </entry>
+  <entry name="glancesLoadColorLessThan1" type="String">
+      <default>#e87500</default>
+  </entry>
+  <entry name="glancesLoadColorGreaterThan1" type="String">
+      <default>#da4453</default>
+  </entry>
 </group>
 
 </kcfg>
