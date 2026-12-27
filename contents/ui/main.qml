@@ -77,6 +77,7 @@ PlasmoidItem {
         configuration: Plasmoid.configuration
         unixSocketBridge: root.sharedUnixSocketBridge
         sshTunnelManager: root.sharedSshTunnelManager
+        clipboard: root.sharedClipboard
     }
     property var dashboardController: page
 
@@ -233,6 +234,7 @@ PlasmoidItem {
                     model: page.servers
                     delegate: Components.ServerListItem {
                         controller: page
+                        clipboard: root.sharedClipboard
                     }
                 }
                 PlasmaComponents.Label {

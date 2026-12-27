@@ -14,6 +14,7 @@ Item {
     property var configuration
     property var unixSocketBridge
     property var sshTunnelManager
+    property var clipboard: undefined
 
     property var servers: []
     property var glancesDataByServer: ({})
@@ -278,6 +279,8 @@ Item {
             load: { min1: null, min5: null, min15: null },
             quicklook: { cpu_hz: null, cpu_hz_current: null, cpu_log_cores: null, cpu_phys_cores: null },
             uptime: { seconds: null },
+            sensors: [],
+            processes: [],
             logicalCpuCount: null,
             physicalCpuCount: null,
             error: ""
@@ -416,6 +419,70 @@ Item {
                     if (m[key] !== undefined && m[key] !== null && isFinite(Number(m[key]))) values[key] = Number(m[key]);
                 });
                 if (Object.keys(values).length) page.updateGlancesServer(serverId, { uptime: Object.assign({}, current, values) });
+            }
+            completed(result);
+        });
+        Glances.getSensors(server.glancesUrl, function (result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl))
+                return;
+            if (result.success && result.data) {
+                const m = result.data;
+                const current = page.glancesStateFor(serverId).sensors;
+                const values = [];
+                Object.keys(m.data).forEach(function (sensorKey) {
+                    const sensorItem = m.data[sensorKey];
+                    const sensorPartialItem = {};
+                    ["value"].forEach(function (key) {
+                        if (sensorItem[key] !== undefined && sensorItem[key] !== null && isFinite(Number(sensorItem[key])))
+                            sensorPartialItem[key] = Number(sensorItem[key]);
+                    });
+                    ["label", "unit"].forEach(function (key) {
+                        if (sensorItem[key] !== undefined && sensorItem[key] !== null)
+                            sensorPartialItem[key] = sensorItem[key];
+                    });
+                    values.push(sensorPartialItem);
+                });
+                if (Object.keys(values).length)
+                    page.updateGlancesServer(serverId, {
+                        sensors: Object.assign([], current, values)
+                    });
+            }
+            completed(result);
+        });
+        Glances.getProcesslist(server.glancesUrl, function (result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl))
+                return;
+            if (result.success && result.data) {
+                const m = result.data;
+                const current = page.glancesStateFor(serverId).processes;
+                const values = [];
+                Object.keys(m.data).forEach(function (processKey) {
+                    const processItem = m.data[processKey];
+                    const processPartialItem = {};
+                    // Getting necessary values from process item
+                    ["pid", "cpu_percent", "memory_percent"].forEach(function (key) {
+                        if (processItem[key] !== undefined && processItem[key] !== null && isFinite(Number(processItem[key])))
+                            processPartialItem[key] = Number(processItem[key]);
+                    });
+                    ["name"].forEach(function (key) {
+                        if (processItem[key] !== undefined && processItem[key] !== null)
+                            processPartialItem[key] = processItem[key];
+                    });
+                    // Resident memory from memory_info segment
+                    ["rss"].forEach(function (key) {
+                        if (processItem["memory_info"][key] !== undefined && processItem["memory_info"][key] !== null)
+                            processPartialItem[key] = processItem["memory_info"][key];
+                    });
+                    ["cmdline"].forEach(function (key) {
+                        if (processItem[key] !== undefined && processItem[key] !== null)
+                            processPartialItem[key] = processItem[key].join(" ");
+                    });
+                    values.push(processPartialItem);
+                });
+                if (Object.keys(values).length)
+                    page.updateGlancesServer(serverId, {
+                        processes: Object.assign([], current, values)
+                    });
             }
             completed(result);
         });

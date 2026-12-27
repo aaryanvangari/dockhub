@@ -57,4 +57,7 @@ function getLoad(baseUrl, callback) { request(baseUrl, "/api/5/load", callback);
 function getQuicklook(baseUrl, callback) { request(baseUrl, "/api/5/quicklook", callback); }
 function getUptime(baseUrl, callback) { request(baseUrl, "/api/5/uptime", callback); }
 function getSwap(baseUrl, callback) { request(baseUrl, "/api/5/memswap", callback); }
+function getSensors(baseUrl, callback) { request(baseUrl, "/api/5/sensors", callback); }
+function getProcesslist(baseUrl, callback) { request(baseUrl, "/api/5/processlist", callback); }
+
 

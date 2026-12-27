@@ -200,6 +200,10 @@ QtObject {
     readonly property string metricUnavailable: i18n("—")
     readonly property string dismissMessage: i18n("Dismiss message")
     readonly property string refreshesIn: i18n("Refreshes in")
+    readonly property string pid: i18n("PID")
+    readonly property string processName: i18n("Process Name")
+    readonly property string cpuPercent: i18n("CPU %")
+    readonly property string showProcessList: i18n("Show Process List")
     
     function valueLabel(label, value) {
         return label + ": " + String(value);

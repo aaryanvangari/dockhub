@@ -18,6 +18,8 @@ ColumnLayout {
     property bool showImages: false
     property bool showVolumes: false
     property bool showMoreDetails: false
+    property bool showProcessList: false
+    property var clipboard
 
     signal moreClicked()
 
@@ -277,7 +279,26 @@ ColumnLayout {
                             }
                         }
                     }
+                    PlasmaComponents.Button {
+                        text: Shared.Strings.showProcessList
+                        Layout.preferredHeight: 20
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        display: QQC2.AbstractButton.TextOnly
+                        Accessible.name: Shared.Strings.showProcessList
+                        PlasmaComponents.ToolTip.text: Shared.Strings.showProcessList
+                        PlasmaComponents.ToolTip.visible: hovered
+                        onClicked: root.showProcessList = !root.showProcessList
+                    }
                 }
+            }
+
+            Components.ProcessList {
+                visible: root.showProcessList
+                glancesData: root.glancesData
+                sortBy: "memory"
+                limit: 20
+                sortDirection: "descending"
+                clipboard: root.clipboard
             }
         }
     }
@@ -308,8 +329,10 @@ ColumnLayout {
                     }   
                 }
                 Item { Layout.fillWidth: true }  // spacer
-                PlasmaComponents.ToolButton {
-                    text: "..."
+                PlasmaComponents.Button {
+                    text: Shared.Strings.more
+                    Layout.preferredHeight: 20
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
                     display: QQC2.AbstractButton.TextOnly
                     Accessible.name: Shared.Strings.more
                     PlasmaComponents.ToolTip.text: Shared.Strings.more

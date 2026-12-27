@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import "../shared" as Shared
 import "../IconNames.js" as IconNames
@@ -11,6 +13,7 @@ import "." as Components
 QQC2.ItemDelegate {
     id: delegateRoot
     property var controller
+    property var clipboard
     required property var modelData
     width: ListView.view.width
     padding: 0
@@ -30,6 +33,7 @@ QQC2.ItemDelegate {
             server: delegateRoot.modelData
             showImages: Plasmoid.configuration.showServerImages
             showVolumes: Plasmoid.configuration.showServerVolumes
+            clipboard: delegateRoot.clipboard
         }
     }
 
@@ -66,13 +70,13 @@ QQC2.ItemDelegate {
             RowLayout {
                 Layout.fillWidth: true
                 Kirigami.Icon {
-                    source: modelData.online ? IconNames.serverConnected : IconNames.serverDisconnected
+                    source: delegateRoot.modelData.online ? IconNames.serverConnected : IconNames.serverDisconnected
                     Layout.preferredWidth: 20
                     Layout.preferredHeight: 20
-                    color: modelData.online ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+                    color: delegateRoot.modelData.online ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
                 }
                 PlasmaComponents.Label {
-                    text: modelData.name
+                    text: delegateRoot.modelData.name
                     font.bold: true
                     font.pixelSize: 16
                     Layout.fillWidth: true
@@ -91,19 +95,19 @@ QQC2.ItemDelegate {
                 sourceComponent: {
                     switch (Number(Plasmoid.configuration.serverLayout)) {
                     case 0:
-                        return modelData.glancesEnabled ? glancesLayoutComponent : iconsLayoutComponent;
+                        return delegateRoot.modelData.glancesEnabled ? glancesLayoutComponent : iconsLayoutComponent;
                     case 1:
                         return twoColumnLayoutComponent;
                     case 2:
                         return threeColumnLayoutComponent;
                     default:
-                        return modelData.glancesEnabled ? glancesLayoutComponent : iconsLayoutComponent;
+                        return delegateRoot.modelData.glancesEnabled ? glancesLayoutComponent : iconsLayoutComponent;
                     }
                 }
             }
 
             PlasmaComponents.Label {
-                visible: !modelData.online
+                visible: !delegateRoot.modelData.online
                 text: Shared.Strings.offlineOrUnreachable
                 opacity: 0.75
                 font.pixelSize: 12
