@@ -121,7 +121,16 @@ ColumnLayout {
             return Plasmoid.configuration.glancesLoadColorLessThan1;
         return Plasmoid.configuration.glancesLoadColorGreaterThan1;
     }
-
+    function getSensorLabel(sensor) {
+        if (sensor) {
+            let sensorLabel = ""
+            const meanFound = /mean/i.test(sensor.label)
+            if (meanFound) sensorLabel = sensor.label.replace(" (mean)", "")
+            else sensorLabel = sensor.label
+            return sensorLabel
+        }
+    }
+    
     ColumnLayout {
         RowLayout {
             visible: root.server.online
@@ -288,6 +297,28 @@ ColumnLayout {
                         PlasmaComponents.ToolTip.text: Shared.Strings.showProcessList
                         PlasmaComponents.ToolTip.visible: hovered
                         onClicked: root.showProcessList = !root.showProcessList
+                    }
+                }
+            }
+            RowLayout {
+                Repeater {
+                    id: sensorsList
+                    model: root.glancesData.sensors
+                    delegate: RowLayout {
+                        id: sensorItem
+                        required property var modelData
+                        PlasmaComponents.Label {
+                            text: root.getSensorLabel(sensorItem.modelData)
+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        }
+                        Components.TemperatureMetric {
+                            size: 40
+                            unit: sensorItem.modelData && sensorItem.modelData.unit === "C" ? "℃" : "℉"
+                            title: root.getSensorLabel(sensorItem.modelData)
+                            value: Number.isFinite(sensorItem.modelData.value) ? sensorItem.modelData.value : NaN
+                            indicatorColor: root.utilizationColor(value)
+                            loading: root.glancesData.status === "connecting"
+                        }
                     }
                 }
             }
