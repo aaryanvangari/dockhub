@@ -203,7 +203,19 @@ QtObject {
     readonly property string pid: i18n("PID")
     readonly property string processName: i18n("Process Name")
     readonly property string cpuPercent: i18n("CPU %")
-    readonly property string showProcessList: i18n("Show Process List")
+    readonly property string showProcessList: i18n("Processes")
+    readonly property string interfaceName: i18n("Interface")
+    readonly property string receivedSentBytes: i18n("R/S Bytes")
+    readonly property string receivedSentBytesExpanded: i18n("Received/Sent Bytes")
+    readonly property string receivedSentBytesTotal: i18n("R/S Total")
+    readonly property string receivedSentBytesTotalExpanded: i18n("Received/Sent Total")
+    readonly property string showNetworkList: i18n("Networks")
+    readonly property string showDiskIOList: i18n("Disk I/O")
+    readonly property string diskName: i18n("Disk Name")
+    readonly property string readWriteBytes: i18n("R/W Bytes")
+    readonly property string readWriteBytesExpanded: i18n("Read/Write Bytes")
+    readonly property string readWriteBytesTotal: i18n("R/W Total")
+    readonly property string readWriteBytesTotalExpanded: i18n("Read/Write Total")
     
     function valueLabel(label, value) {
         return label + ": " + String(value);

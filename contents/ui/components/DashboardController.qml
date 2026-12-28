@@ -281,6 +281,8 @@ Item {
             uptime: { seconds: null },
             sensors: [],
             processes: [],
+            networks: [],
+            diskio: [],
             logicalCpuCount: null,
             physicalCpuCount: null,
             error: ""
@@ -290,6 +292,20 @@ Item {
     function currentGlancesServer(serverId, glancesUrl) {
         const server = page.servers.find(function(item) { return item.serverId === serverId; });
         return server && server.glancesEnabled && server.glancesUrl === glancesUrl ? server : null;
+    }
+
+    function pick(object, keys) {
+        var result = {};
+    
+        for (var i = 0; i < keys.length; i++) {
+            var key = keys[i];
+    
+            if (key in object) {
+                result[key] = object[key];
+            }
+        }
+    
+        return result;
     }
 
     function refreshGlances(serverId) {
@@ -479,10 +495,54 @@ Item {
                     });
                     values.push(processPartialItem);
                 });
-                if (Object.keys(values).length)
-                    page.updateGlancesServer(serverId, {
-                        processes: Object.assign([], current, values)
-                    });
+                if (Object.keys(values).length) page.updateGlancesServer(serverId, { processes: Object.assign([], current, values) });
+            }
+            completed(result);
+        });
+        Glances.getDiskio(server.glancesUrl, function (result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl))
+                return;
+            if (result.success && result.data) {
+                const m = result.data;
+                const current = page.glancesStateFor(serverId).diskio;
+                const values = [];
+                Object.keys(m.data).forEach(function (diskioKey) {
+                    const diskioItem = m.data[diskioKey];
+                    const selectedDiskio = page.pick(diskioItem, [
+                        "disk_name",
+                        "read_count",
+                        "write_count",
+                        "read_bytes",
+                        "write_bytes",
+                        "read_bytes_cumul",
+                        "write_bytes_cumul"
+                    ]);
+                    values.push(selectedDiskio);
+                });
+                if (Object.keys(values).length) page.updateGlancesServer(serverId, { diskio: Object.assign([], current, values) });
+            }
+            completed(result);
+        });
+        Glances.getNetwork(server.glancesUrl, function (result) {
+            if (!page.currentGlancesServer(serverId, server.glancesUrl))
+                return;
+            if (result.success && result.data) {
+                const m = result.data;
+                const current = page.glancesStateFor(serverId).networks;
+                const values = [];
+                Object.keys(m.data).forEach(function (networkKey) {
+                    const networkItem = m.data[networkKey];
+                    const selectedNetwork = page.pick(networkItem, [
+                        "interface_name",
+                        "bytes_recv",
+                        "bytes_sent",
+                        "bytes_recv_cumul",
+                        "bytes_sent_cumul",
+                        "is_up"
+                    ]);
+                    values.push(selectedNetwork);
+                });
+                if (Object.keys(values).length) page.updateGlancesServer(serverId, { networks: Object.assign([], current, values) });
             }
             completed(result);
         });

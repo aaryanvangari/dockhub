@@ -19,6 +19,8 @@ ColumnLayout {
     property bool showVolumes: false
     property bool showMoreDetails: false
     property bool showProcessList: false
+    property bool showNetworkList: false
+    property bool showDiskIOList: false
     property var clipboard
 
     signal moreClicked()
@@ -288,16 +290,6 @@ ColumnLayout {
                             }
                         }
                     }
-                    PlasmaComponents.Button {
-                        text: Shared.Strings.showProcessList
-                        Layout.preferredHeight: 20
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
-                        display: QQC2.AbstractButton.TextOnly
-                        Accessible.name: Shared.Strings.showProcessList
-                        PlasmaComponents.ToolTip.text: Shared.Strings.showProcessList
-                        PlasmaComponents.ToolTip.visible: hovered
-                        onClicked: root.showProcessList = !root.showProcessList
-                    }
                 }
             }
             RowLayout {
@@ -305,6 +297,7 @@ ColumnLayout {
                     id: sensorsList
                     model: root.glancesData.sensors
                     delegate: RowLayout {
+                        spacing: 2
                         id: sensorItem
                         required property var modelData
                         PlasmaComponents.Label {
@@ -321,6 +314,41 @@ ColumnLayout {
                         }
                     }
                 }
+                GridLayout {
+                    rows: 2
+                    columns: 2
+                    columnSpacing: 2
+                    PlasmaComponents.Button {
+                        text: Shared.Strings.showProcessList
+                        Layout.preferredHeight: 20
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        display: QQC2.AbstractButton.TextOnly
+                        Accessible.name: Shared.Strings.showProcessList
+                        PlasmaComponents.ToolTip.text: Shared.Strings.showProcessList
+                        PlasmaComponents.ToolTip.visible: hovered
+                        onClicked: root.showProcessList = !root.showProcessList
+                    }
+                    PlasmaComponents.Button {
+                        text: Shared.Strings.showNetworkList
+                        Layout.preferredHeight: 20
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        display: QQC2.AbstractButton.TextOnly
+                        Accessible.name: Shared.Strings.showNetworkList
+                        PlasmaComponents.ToolTip.text: Shared.Strings.showNetworkList
+                        PlasmaComponents.ToolTip.visible: hovered
+                        onClicked: root.showNetworkList = !root.showNetworkList
+                    }
+                    PlasmaComponents.Button {
+                        text: Shared.Strings.showDiskIOList
+                        Layout.preferredHeight: 20
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        display: QQC2.AbstractButton.TextOnly
+                        Accessible.name: Shared.Strings.showDiskIOList
+                        PlasmaComponents.ToolTip.text: Shared.Strings.showDiskIOList
+                        PlasmaComponents.ToolTip.visible: hovered
+                        onClicked: root.showDiskIOList = !root.showDiskIOList
+                    }   
+                }
             }
 
             Components.ProcessList {
@@ -329,6 +357,24 @@ ColumnLayout {
                 sortBy: "memory"
                 limit: 20
                 sortDirection: "descending"
+                clipboard: root.clipboard
+            }
+
+            Components.NetworkList {
+                visible: root.showNetworkList
+                glancesData: root.glancesData
+                sortBy: "bytes_recv_cumul"
+                limit: 20
+                sortDirection: "desc"
+                clipboard: root.clipboard
+            }
+
+            Components.DiskIOList {
+                visible: root.showDiskIOList
+                glancesData: root.glancesData
+                sortBy: "read_bytes_cumul"
+                limit: 20
+                sortDirection: "desc"
                 clipboard: root.clipboard
             }
         }
@@ -360,16 +406,6 @@ ColumnLayout {
                     }   
                 }
                 Item { Layout.fillWidth: true }  // spacer
-                PlasmaComponents.Button {
-                    text: Shared.Strings.more
-                    Layout.preferredHeight: 20
-                    font.pointSize: Kirigami.Theme.smallFont.pointSize
-                    display: QQC2.AbstractButton.TextOnly
-                    Accessible.name: Shared.Strings.more
-                    PlasmaComponents.ToolTip.text: Shared.Strings.more
-                    PlasmaComponents.ToolTip.visible: hovered
-                    onClicked: root.showMoreDetails = !root.showMoreDetails
-                }
                 RowLayout {
                     PlasmaComponents.Label {
                         text: Shared.Strings.refreshesIn
@@ -413,6 +449,16 @@ ColumnLayout {
                 text: Shared.Strings.valueLabel(Shared.Strings.volumes, root.server.volumes)
                 elide: Text.ElideRight
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
+            }
+            PlasmaComponents.Button {
+                text: Shared.Strings.more
+                Layout.preferredHeight: 20
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                display: QQC2.AbstractButton.TextOnly
+                Accessible.name: Shared.Strings.more
+                PlasmaComponents.ToolTip.text: Shared.Strings.more
+                PlasmaComponents.ToolTip.visible: hovered
+                onClicked: root.showMoreDetails = !root.showMoreDetails
             }
         }
     }

@@ -59,5 +59,5 @@ function getUptime(baseUrl, callback) { request(baseUrl, "/api/5/uptime", callba
 function getSwap(baseUrl, callback) { request(baseUrl, "/api/5/memswap", callback); }
 function getSensors(baseUrl, callback) { request(baseUrl, "/api/5/sensors", callback); }
 function getProcesslist(baseUrl, callback) { request(baseUrl, "/api/5/processlist", callback); }
-
-
+function getNetwork(baseUrl, callback) { request(baseUrl, "/api/5/network", callback); }
+function getDiskio(baseUrl, callback) { request(baseUrl, "/api/5/diskio", callback); }
