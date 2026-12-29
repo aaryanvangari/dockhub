@@ -1,5 +1,5 @@
 Name:           dockhub
-Version:        4.3.0
+Version:        4.4.0
 Release:        1%{?dist}
 Summary:        KDE Plasma applet for managing multiple Docker servers
 
@@ -57,6 +57,14 @@ install -D -m 644 LICENSE \
 %{_libdir}/qt6/qml/OpenSquares/DockHub/
 
 %changelog
+* Tue Dec 29 2026 Aaryan Vangari <aaryanvangari@gmail.com> - 4.4.0-1
+- Moved logs colors to settings page
+- colorize log output
+- Fixed space issues in Port mappings by placing in a row
+- Added homepage in debian/control file
+- Organzied documents into separate files and updated README.md
+- Updated screenshots to webp versions and added logo
+
 * Sat Dec 19 2026 Aaryan Vangari <aaryanvangari@gmail.com> - 4.3.0-1
 - Added OpenDesktop publish action file descriptions
 

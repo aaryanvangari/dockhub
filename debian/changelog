@@ -1,3 +1,14 @@
+dockhub (4.4.0-1) unstable; urgency=medium
+
+  * Moved logs colors to settings page
+  * colorize log output
+  * Fixed space issues in Port mappings by placing in a row
+  * Organzied documents into separate files and updated README.md
+  * Updated screenshots to webp versions and added logo
+  * Added homepage in debian/control file
+
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Tue, 29 Dec 2026 22:37:25 +0530
+
 dockhub (4.3.0-1) unstable; urgency=medium
 
   * Added OpenDesktop publish action file descriptions

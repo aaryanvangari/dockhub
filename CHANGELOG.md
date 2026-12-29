@@ -1,5 +1,25 @@
 # Changelog
 
+## [v4.4.0-1](https://github.com/aaryanvangari/dockhub/compare/v4.3.0-1...v4.4.0-1) (2026-12-29)
+
+### ✨ Features
+
+* Moved logs colors to settings page ([eff7fac](https://github.com/aaryanvangari/dockhub/commit/eff7fac695785d11738c87fcc26cddc1783d1c7d)).
+* colorize log output ([950cec3](https://github.com/aaryanvangari/dockhub/commit/950cec3e57f135f2c110582558668744818f854e)).
+
+### 🐛 Bug Fixes
+
+* Fixed space issues in Port mappings by placing in a row ([d40ec11](https://github.com/aaryanvangari/dockhub/commit/d40ec1119b99dd4441d34e6eef859bf43e7c795a)).
+
+### 📝 Documentation
+
+* Organzied documents into separate files and updated README.md ([5e02bd1](https://github.com/aaryanvangari/dockhub/commit/5e02bd192520b51713eb07cdf9a386a3f99873c9)).
+* Updated screenshots to webp versions and added logo ([ac2d9ee](https://github.com/aaryanvangari/dockhub/commit/ac2d9ee55d3594315eb4b171a495f9210c320e12)).
+
+### 📦 Build
+
+* Added homepage in debian/control file ([c90e9bf](https://github.com/aaryanvangari/dockhub/commit/c90e9bffe32af6a5aa288cd01cbe805886d2e946)).
+
 ## [v4.3.0-1](https://github.com/aaryanvangari/compare/v4.2.0-1...v4.3.0-1) (2026-12-19)
 
 ### 👷 CI
