@@ -118,7 +118,7 @@ All three paths funnel completion into the same `streamingData`/`streamingFinish
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/UnixSocketBridge.h`         | Public header declaring the `UnixSocketBridge` QObject, its QML-exposed API, signals, and member state.                                                                            |
 | `src/UnixSocketBridge.cpp`       | Implementation: HTTP request construction, header/body parsing, chunked-transfer decoding, Unix-socket streaming state machine, and HTTP(S) streaming via `QNetworkAccessManager`. |
-| `src/ContainerShellLauncher.h`   | Public header declaring the `ContainerShellLauncher` QObject, its QML-exposed API, and signals.                                                                                    |     |
+| `src/ContainerShellLauncher.h`   | Public header declaring the `ContainerShellLauncher` QObject, its QML-exposed API, and signals.                                                                                    |     
 | `src/ContainerShellLauncher.cpp` | Implementation: terminal program parsing, SSH/HTTP/socket connection orchestration for `docker exec` sessions.                                                                     |
 
 ## `UnixSocketBridge` Class
