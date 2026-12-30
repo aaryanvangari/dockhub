@@ -77,3 +77,8 @@ Thumbs.db
 /release/
 
 .cache/neocmakelsp
+
+# ------------------------------------------------------------------
+# CMake-generated compilation database used by clangd
+# ------------------------------------------------------------------
+/compile_commands.json
