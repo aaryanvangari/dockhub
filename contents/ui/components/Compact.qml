@@ -16,11 +16,9 @@ Item {
     property int badgeFontSize: 9
     property string iconName: IconNames.app
 
-    signal activated()
+    signal activated
 
-    implicitWidth: compactBadge.visible
-        ? Math.max(compactButton.implicitWidth, compactBadge.implicitWidth)
-        : compactButton.implicitWidth
+    implicitWidth: compactBadge.visible ? Math.max(compactButton.implicitWidth, compactBadge.implicitWidth) : compactButton.implicitWidth
     implicitHeight: compactButton.implicitHeight
 
     function badgeValue(status) {
@@ -31,9 +29,7 @@ Item {
         for (let i = 0; i < root.stats.length; ++i) {
             const row = root.stats[i];
             if (status === "all") {
-                total += Number(row.running || 0) + Number(row.stopped || 0) +
-                         Number(row.paused || 0) + Number(row.restarting || 0) +
-                         Number(row.failed || 0);
+                total += Number(row.running || 0) + Number(row.stopped || 0) + Number(row.paused || 0) + Number(row.restarting || 0) + Number(row.failed || 0);
             } else {
                 total += Number(row[status] || 0);
             }
@@ -45,12 +41,18 @@ Item {
         const darkTheme = Kirigami.Theme.backgroundColor.hsvValue < 0.5;
         const suffix = darkTheme ? "Dark" : "Light";
         switch (status) {
-        case "running": return Plasmoid.configuration["statusRunning" + suffix] || (darkTheme ? "#6fe08a" : "#16833b");
-        case "stopped": return Plasmoid.configuration["statusStopped" + suffix] || (darkTheme ? "#ff7770" : "#c62828");
-        case "paused": return Plasmoid.configuration["statusPaused" + suffix] || (darkTheme ? "#ffc05c" : "#a85b00");
-        case "restarting": return Plasmoid.configuration["statusRestarting" + suffix] || (darkTheme ? "#74baff" : "#1769aa");
-        case "failed": return Plasmoid.configuration["statusFailed" + suffix] || (darkTheme ? "#ff9a55" : "#b34a00");
-        default: return Kirigami.Theme.textColor;
+        case "running":
+            return Plasmoid.configuration["statusRunning" + suffix] || (darkTheme ? "#6fe08a" : "#16833b");
+        case "stopped":
+            return Plasmoid.configuration["statusStopped" + suffix] || (darkTheme ? "#ff7770" : "#c62828");
+        case "paused":
+            return Plasmoid.configuration["statusPaused" + suffix] || (darkTheme ? "#ffc05c" : "#a85b00");
+        case "restarting":
+            return Plasmoid.configuration["statusRestarting" + suffix] || (darkTheme ? "#74baff" : "#1769aa");
+        case "failed":
+            return Plasmoid.configuration["statusFailed" + suffix] || (darkTheme ? "#ff9a55" : "#b34a00");
+        default:
+            return Kirigami.Theme.textColor;
         }
     }
 
@@ -88,8 +90,7 @@ Item {
                 model: Math.max(0, root.statuses.length * 2 - 1)
                 delegate: PlasmaComponents.Label {
                     required property int index
-                    readonly property string status: index % 2 === 0
-                        ? root.statuses[Math.floor(index / 2)] : ""
+                    readonly property string status: index % 2 === 0 ? root.statuses[Math.floor(index / 2)] : ""
                     text: index % 2 === 0 ? root.badgeValue(status) : "-"
                     color: index % 2 === 0 ? root.badgeColor(status) : Kirigami.Theme.disabledTextColor
                     font.pixelSize: Math.max(6, Math.min(12, root.badgeFontSize))

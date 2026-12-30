@@ -22,21 +22,20 @@ ColumnLayout {
     }
     Layout.fillWidth: true
     Layout.fillHeight: true
-    visible: controller.selectedServer !== null &&
-            controller.selectedResource !== "" && controller.detailKind === ""
+    visible: controller.selectedServer !== null && controller.selectedResource !== "" && controller.detailKind === ""
     spacing: 8
 
     Loader {
         Layout.fillWidth: true
         Layout.fillHeight: true
-    
+
         active: controller.selectedResource === "Logs"
         visible: active
-    
+
         sourceComponent: Component {
             ContainerLogsPage {
                 anchors.fill: parent
-    
+
                 server: controller.selectedServer
                 containerId: controller.logsContainerId
                 containerName: controller.logsContainerName
@@ -51,9 +50,9 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         spacing: resourcePage.spacing
-    
+
         visible: controller.selectedResource !== "Logs"
-    
+
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -94,16 +93,16 @@ ColumnLayout {
             model: controller.resourceItems.slice(controller.resourcePage * resourcePage.itemsPerPage, (controller.resourcePage + 1) * resourcePage.itemsPerPage)
             delegate: Item {
                 id: row
-            
+
                 required property var modelData
-            
+
                 width: ListView.view.width
                 implicitHeight: rowLoader.implicitHeight
 
                 Loader {
                     id: rowLoader
                     width: parent.width
-            
+
                     sourceComponent: {
                         switch (controller.selectedResource) {
                         case "Networks":
@@ -121,10 +120,10 @@ ColumnLayout {
                         }
                     }
                 }
-            
+
                 Component {
                     id: networkComponent
-            
+
                     NetworkListItem {
                         width: row.width
                         modelData: row.modelData
@@ -133,10 +132,10 @@ ColumnLayout {
                         onClicked: resourcePage.controller.openResourceDetail(modelData)
                     }
                 }
-            
+
                 Component {
                     id: imageComponent
-            
+
                     ImageListItem {
                         width: row.width
                         modelData: row.modelData
@@ -145,10 +144,10 @@ ColumnLayout {
                         onClicked: resourcePage.controller.openResourceDetail(modelData)
                     }
                 }
-            
+
                 Component {
                     id: stackComponent
-            
+
                     StackListItem {
                         width: row.width
                         modelData: row.modelData
@@ -158,19 +157,19 @@ ColumnLayout {
                         onClicked: resourcePage.controller.openResourceDetail(modelData)
                     }
                 }
-            
+
                 Component {
                     id: eventComponent
-            
+
                     EventListItem {
                         width: row.width
                         modelData: row.modelData
                     }
                 }
-            
+
                 Component {
                     id: volumeComponent
-            
+
                     VolumeListItem {
                         width: row.width
                         modelData: row.modelData
@@ -179,41 +178,41 @@ ColumnLayout {
                         onClicked: resourcePage.controller.openResourceDetail(modelData)
                     }
                 }
-            
+
                 Component {
                     id: standardComponent
-            
+
                     Item {
                         width: row.width
                         implicitHeight: standardContent.implicitHeight + 20
-            
+
                         RowLayout {
                             id: standardContent
-            
+
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.margins: 10
                             spacing: 10
-            
+
                             Kirigami.Icon {
                                 source: IconNames.image
                                 Layout.preferredWidth: 20
                                 Layout.preferredHeight: 20
                             }
-            
+
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
                                 spacing: 2
-            
+
                                 PlasmaComponents.Label {
                                     Layout.fillWidth: true
                                     text: controller.resourceName(row.modelData)
                                     font.bold: true
                                     elide: Text.ElideRight
                                 }
-            
+
                                 PlasmaComponents.Label {
                                     Layout.fillWidth: true
                                     text: controller.resourceDescription(row.modelData)
@@ -223,7 +222,7 @@ ColumnLayout {
                                 }
                             }
                         }
-            
+
                         Rectangle {
                             anchors.left: parent.left
                             anchors.right: parent.right

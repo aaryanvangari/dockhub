@@ -12,12 +12,14 @@ Item {
     required property var modelData
     property var controller
     property var clipboard
-    signal clicked()
+    signal clicked
     readonly property string imageName: {
         const tags = modelData.RepoTags || [];
         const digests = modelData.RepoDigests || [];
-        if (tags.length && tags[0] !== "<none>:<none>") return tags[0];
-        if (digests.length) return digests[0].split("@")[0];
+        if (tags.length && tags[0] !== "<none>:<none>")
+            return tags[0];
+        if (digests.length)
+            return digests[0].split("@")[0];
         return String(modelData.Id || "—").replace(/^sha256:/, "").slice(0, 12);
     }
     width: ListView.view ? ListView.view.width : parent.width

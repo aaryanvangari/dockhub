@@ -76,12 +76,12 @@ Flickable {
             Layout.fillWidth: true
             active: true
             visible: active
-        
+
             sourceComponent: Component {
                 ColumnLayout {
                     width: parent.width
                     spacing: 8
-        
+
                     PlasmaComponents.Label {
                         Layout.fillWidth: true
                         visible: Boolean(modelData.inspectLoading)
@@ -94,7 +94,7 @@ Flickable {
                         color: Kirigami.Theme.negativeTextColor
                         wrapMode: Text.Wrap
                     }
-        
+
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: infoContent.implicitHeight + 20
@@ -171,7 +171,7 @@ Flickable {
                             }
                         }
                     }
-        
+
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: containerContent.implicitHeight + 20
@@ -261,5 +261,7 @@ Flickable {
             }
         }
     }
-    QQC2.ScrollBar.vertical: DetailScrollBar { targetFlickable: volumeRow }
+    QQC2.ScrollBar.vertical: DetailScrollBar {
+        targetFlickable: volumeRow
+    }
 }

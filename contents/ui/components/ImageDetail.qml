@@ -49,15 +49,15 @@ Flickable {
     readonly property string imageName: {
         const tags = modelData.RepoTags || [];
         const digests = modelData.RepoDigests || [];
-    
+
         if (tags.length && tags[0] !== "<none>:<none>") {
             return tags[0];
         }
-    
+
         if (digests.length) {
             return digests[0].split("@")[0];
         }
-    
+
         return String(modelData.Id || "—").replace(/^sha256:/, "").slice(0, 12);
     }
     contentWidth: width
@@ -246,14 +246,14 @@ Flickable {
                     Layout.fillWidth: true
                     active: imageRow.labelsExpanded
                     visible: active
-                
+
                     sourceComponent: Component {
                         Rectangle {
                             width: parent.width
                             implicitHeight: labelsContent.implicitHeight + 20
                             radius: 7
                             color: Kirigami.Theme.alternateBackgroundColor
-                
+
                             ColumnLayout {
                                 id: labelsContent
                                 anchors.left: parent.left
@@ -261,32 +261,32 @@ Flickable {
                                 anchors.top: parent.top
                                 anchors.margins: 10
                                 spacing: 4
-                
+
                                 PlasmaComponents.Label {
                                     visible: imageRow.labels.length === 0
                                     text: Shared.Strings.noLabels
                                 }
-                
+
                                 Repeater {
                                     model: imageRow.labels
-                
+
                                     delegate: ColumnLayout {
                                         required property var modelData
                                         Layout.fillWidth: true
-                
+
                                         PlasmaComponents.Label {
                                             Layout.fillWidth: true
                                             text: modelData.key
                                             font.bold: true
                                             wrapMode: Text.Wrap
                                         }
-                
+
                                         PlasmaComponents.Label {
                                             Layout.fillWidth: true
                                             text: modelData.value
                                             wrapMode: Text.Wrap
                                         }
-                
+
                                         Rectangle {
                                             Layout.fillWidth: true
                                             Layout.preferredHeight: 1
@@ -321,7 +321,7 @@ Flickable {
                     Layout.fillWidth: true
                     active: imageRow.environmentExpanded
                     visible: active
-                
+
                     sourceComponent: Component {
                         Rectangle {
                             Layout.fillWidth: true
@@ -390,7 +390,7 @@ Flickable {
                     Layout.fillWidth: true
                     active: imageRow.layersExpanded
                     visible: active
-                
+
                     sourceComponent: Component {
                         Rectangle {
                             Layout.fillWidth: true
@@ -479,5 +479,7 @@ Flickable {
         }
     }
 
-    QQC2.ScrollBar.vertical: DetailScrollBar { targetFlickable: imageRow }
+    QQC2.ScrollBar.vertical: DetailScrollBar {
+        targetFlickable: imageRow
+    }
 }

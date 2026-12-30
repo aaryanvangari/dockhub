@@ -13,13 +13,12 @@ QQC2.Frame {
     property var shellLauncher
     required property var modelData
     property var controller
-    signal clicked()
+    signal clicked
     readonly property bool running: ContainerData.isRunning(modelData)
     readonly property bool paused: String(modelData.State || "").toLowerCase() === "paused"
     readonly property bool shellSupported: {
         const server = controller.selectedServer;
-        return server && (server.connectionType === "socket" || server.connectionType === "ssh" ||
-                          (server.connectionType === "http" && String(server.url || "").toLowerCase().startsWith("http://")));
+        return server && (server.connectionType === "socket" || server.connectionType === "ssh" || (server.connectionType === "http" && String(server.url || "").toLowerCase().startsWith("http://")));
     }
     width: ListView.view ? ListView.view.width : parent.width
     padding: 8
@@ -69,7 +68,7 @@ QQC2.Frame {
                     }
                     PlasmaComponents.ToolButton {
                         visible: ContainerData.isRunning(modelData)
-                        icon.name: IconNames.logs                    
+                        icon.name: IconNames.logs
                         QQC2.ToolTip.text: Shared.Strings.logs
                         QQC2.ToolTip.visible: hovered
                         onClicked: {

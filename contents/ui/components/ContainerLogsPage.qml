@@ -111,42 +111,24 @@ ColumnLayout {
 
         let requestId = "";
 
-        requestId = DockerApi.streamContainerLogs(
-            streamServer,
-            streamContainerId,
-            unixSocketBridge,
-
-            function(entry) {
-                if (!logsPage.active ||
-                    logsPage.streamGeneration !== generation ||
-                    logsPage.containerId !== streamContainerId ||
-                    !logsPage.server ||
-                    String(logsPage.server.url || "") !== streamServerUrl) {
-                    return;
-                }
-
-                if (entry && entry.data !== undefined)
-                    logsPage.appendLogText(entry.data);
-            },
-
-            function(result) {
-                if (logsPage.streamGeneration !== generation ||
-                    !logsPage.active ||
-                    logsPage.containerId !== streamContainerId ||
-                    !logsPage.server ||
-                    String(logsPage.server.url || "") !== streamServerUrl) {
-                    return;
-                }
-
-                logsPage.activeLogStreamId = "";
-
-                if (!result || !result.success) {
-                    logsPage.logStreamError =
-                            (result && result.error) ||
-                            "Log stream ended unexpectedly";
-                }
+        requestId = DockerApi.streamContainerLogs(streamServer, streamContainerId, unixSocketBridge, function (entry) {
+            if (!logsPage.active || logsPage.streamGeneration !== generation || logsPage.containerId !== streamContainerId || !logsPage.server || String(logsPage.server.url || "") !== streamServerUrl) {
+                return;
             }
-        );
+
+            if (entry && entry.data !== undefined)
+                logsPage.appendLogText(entry.data);
+        }, function (result) {
+            if (logsPage.streamGeneration !== generation || !logsPage.active || logsPage.containerId !== streamContainerId || !logsPage.server || String(logsPage.server.url || "") !== streamServerUrl) {
+                return;
+            }
+
+            logsPage.activeLogStreamId = "";
+
+            if (!result || !result.success) {
+                logsPage.logStreamError = (result && result.error) || "Log stream ended unexpectedly";
+            }
+        });
 
         if (requestId) {
             activeLogStreamId = requestId;
@@ -259,13 +241,18 @@ ColumnLayout {
 
                 font.pixelSize: {
                     const size = slider.value;
-                    
+
                     switch (size) {
-                    case 0: return 10;
-                    case 1: return 12;
-                    case 2: return 14;
-                    case 3: return 16;
-                    default: return logsPage.defaultLogTextSize;
+                    case 0:
+                        return 10;
+                    case 1:
+                        return 12;
+                    case 2:
+                        return 14;
+                    case 3:
+                        return 16;
+                    default:
+                        return logsPage.defaultLogTextSize;
                     }
                 }
 
@@ -276,32 +263,23 @@ ColumnLayout {
 
                 onTextChanged: {
                     if (logsPage.followOutput) {
-                        Qt.callLater(function() {
-                            logFlickable.contentY = Math.max(
-                                0,
-                                logFlickable.contentHeight -
-                                logFlickable.height
-                            );
+                        Qt.callLater(function () {
+                            logFlickable.contentY = Math.max(0, logFlickable.contentHeight - logFlickable.height);
                         });
                     }
                 }
             }
 
             onMovementEnded: {
-                const distanceFromBottom =
-                        contentHeight - (contentY + height);
+                const distanceFromBottom = contentHeight - (contentY + height);
 
                 logsPage.followOutput = distanceFromBottom <= 24;
             }
 
             onContentHeightChanged: {
                 if (logsPage.followOutput) {
-                    Qt.callLater(function() {
-                        logFlickable.contentY = Math.max(
-                            0,
-                            logFlickable.contentHeight -
-                            logFlickable.height
-                        );
+                    Qt.callLater(function () {
+                        logFlickable.contentY = Math.max(0, logFlickable.contentHeight - logFlickable.height);
                     });
                 }
             }
@@ -310,8 +288,7 @@ ColumnLayout {
         PlasmaComponents.Label {
             anchors.centerIn: parent
 
-            visible: logsPage.logText === "" &&
-                     logsPage.logStreamError === ""
+            visible: logsPage.logText === "" && logsPage.logStreamError === ""
 
             text: "Waiting for container logs..."
             opacity: 0.7

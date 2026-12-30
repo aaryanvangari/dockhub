@@ -176,7 +176,7 @@ QtObject {
     readonly property string noServerStatistics: i18n("No server statistics available")
     readonly property string loadingServerStatistics: i18n("Loading server statistics…")
     readonly property string dismissMessage: i18n("Dismiss message")
-    
+
     function valueLabel(label, value) {
         return label + ": " + String(value);
     }
@@ -196,7 +196,7 @@ QtObject {
         return String(current) + " " + of + " " + String(total);
     }
     function pageInfo(current, total, currentPage, pageCount) {
-        return showing + " " + String(current) + " " + of + " " + String(total) + " items (Page "+currentPage+"/"+ pageCount +")";
+        return showing + " " + String(current) + " " + of + " " + String(total) + " items (Page " + currentPage + "/" + pageCount + ")";
     }
     function resourceName(resource) {
         switch (String(resource).toLowerCase()) {

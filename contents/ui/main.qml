@@ -21,11 +21,9 @@ PlasmoidItem {
     // Tooltip data exposed from DashboardController
     property var tooltipData: page.tooltipData
     property bool tooltipDataLoaded: page.tooltipDataLoaded
-    readonly property var compactBadgeStatuses: [
-        Plasmoid.configuration.compactBadgeStat1Enabled ? (Plasmoid.configuration.compactBadgeStat1 || "running") : null,
-        Plasmoid.configuration.compactBadgeStat2Enabled ? (Plasmoid.configuration.compactBadgeStat2 || "stopped") : null,
-        Plasmoid.configuration.compactBadgeStat3Enabled ? (Plasmoid.configuration.compactBadgeStat3 || "all") : null
-    ].filter(function(status) { return status !== null; })
+    readonly property var compactBadgeStatuses: [Plasmoid.configuration.compactBadgeStat1Enabled ? (Plasmoid.configuration.compactBadgeStat1 || "running") : null, Plasmoid.configuration.compactBadgeStat2Enabled ? (Plasmoid.configuration.compactBadgeStat2 || "stopped") : null, Plasmoid.configuration.compactBadgeStat3Enabled ? (Plasmoid.configuration.compactBadgeStat3 || "all") : null].filter(function (status) {
+        return status !== null;
+    })
 
     toolTipItem: Components.Tooltip {
         tooltipData: root.tooltipData
@@ -39,31 +37,29 @@ PlasmoidItem {
 
     SshTunnelManager {
         id: sshTunnelManager
-    
-        onTunnelStarted: function(serverId, localUrl) {
-            console.log("[DockHub SSH] Tunnel ready:", serverId, localUrl)
+
+        onTunnelStarted: function (serverId, localUrl) {
+            console.log("[DockHub SSH] Tunnel ready:", serverId, localUrl);
         }
-    
-        onTunnelFailed: function(serverId, error) {
-            console.error("[DockHub SSH] Tunnel failed:", serverId, error)
+
+        onTunnelFailed: function (serverId, error) {
+            console.error("[DockHub SSH] Tunnel failed:", serverId, error);
         }
-    
-        onTunnelStopped: function(serverId) {
-            console.log("[DockHub SSH] Tunnel stopped:", serverId)
+
+        onTunnelStopped: function (serverId) {
+            console.log("[DockHub SSH] Tunnel stopped:", serverId);
         }
-    
-        onTunnelOutput: function(serverId, output) {
-            console.log("[DockHub SSH]", serverId, output)
+
+        onTunnelOutput: function (serverId, output) {
+            console.log("[DockHub SSH]", serverId, output);
         }
     }
 
     ContainerShellLauncher {
         id: containerShellLauncher
 
-        onShellError: function(httpStatus, message) {
-            page.errorText = httpStatus === 403
-                ? Shared.Strings.shellProxyAccessDenied
-                : (message || Shared.Strings.shellAccessCheckFailed);
+        onShellError: function (httpStatus, message) {
+            page.errorText = httpStatus === 403 ? Shared.Strings.shellProxyAccessDenied : (message || Shared.Strings.shellAccessCheckFailed);
         }
     }
 
@@ -139,15 +135,7 @@ PlasmoidItem {
             Kirigami.Heading {
                 Layout.fillWidth: true
                 level: 2
-                text: page.detailKind !== ""
-                    ? page.selectedServer.name
-                    : page.selectedResource === "Logs"
-                    ? "Logs → " + page.logsContainerName
-                    : page.selectedResource !== ""
-                        ? page.selectedServer.name + " · " + page.selectedResource
-                        : page.selectedServer
-                        ? page.selectedServer.name
-                        : Shared.Strings.dockhub
+                text: page.detailKind !== "" ? page.selectedServer.name : page.selectedResource === "Logs" ? "Logs → " + page.logsContainerName : page.selectedResource !== "" ? page.selectedServer.name + " · " + page.selectedResource : page.selectedServer ? page.selectedServer.name : Shared.Strings.dockhub
                 font.bold: true
                 elide: Text.ElideRight
             }
@@ -196,9 +184,7 @@ PlasmoidItem {
             Kirigami.Heading {
                 Layout.fillWidth: true
                 level: 2
-                text: page.detailKind === "Containers"
-                    ? Shared.Strings.containersLabel
-                    : Shared.Strings.resourceName(page.detailKind)
+                text: page.detailKind === "Containers" ? Shared.Strings.containersLabel : Shared.Strings.resourceName(page.detailKind)
                 font.bold: true
                 elide: Text.ElideRight
             }
@@ -273,68 +259,68 @@ PlasmoidItem {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Column {
-                    anchors.fill: parent
-                    ListView {
-                        id: containerList
-                        width: parent.width
-                        height: parent.height - (pagination.visible ? pagination.implicitHeight : 0)
-                        clip: true
-                        spacing: 2
-                        model: page.filteredContainers
-                        function updatePageSize() {
-                            const firstItem = count > 0 ? itemAtIndex(0) : null;
-                            if (firstItem && firstItem.height > 0)
-                                page.setPageSize(height, firstItem.height);
+                        anchors.fill: parent
+                        ListView {
+                            id: containerList
+                            width: parent.width
+                            height: parent.height - (pagination.visible ? pagination.implicitHeight : 0)
+                            clip: true
+                            spacing: 2
+                            model: page.filteredContainers
+                            function updatePageSize() {
+                                const firstItem = count > 0 ? itemAtIndex(0) : null;
+                                if (firstItem && firstItem.height > 0)
+                                    page.setPageSize(height, firstItem.height);
+                            }
+                            onHeightChanged: Qt.callLater(updatePageSize)
+                            onWidthChanged: Qt.callLater(updatePageSize)
+                            onCountChanged: Qt.callLater(updatePageSize)
+                            delegate: Item {
+                                id: containerDelegate
+                                required property var modelData
+                                readonly property var displayData: page.containerById(modelData.Id) || modelData
+                                Component.onCompleted: Qt.callLater(containerList.updatePageSize)
+                                onHeightChanged: {
+                                    if (height > 0 && page.itemsPerPage === 1)
+                                        Qt.callLater(containerList.updatePageSize);
+                                }
+                                width: ListView.view ? ListView.view.width : parent.width
+                                implicitHeight: page.configuration.containerLayout === 1 ? modernItem.implicitHeight : standardItem.implicitHeight
+                                height: implicitHeight
+                                Components.ContainerListItemModern {
+                                    id: modernItem
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    visible: page.configuration.containerLayout === 1
+                                    modelData: containerDelegate.displayData
+                                    controller: page
+                                    clipboard: root.sharedClipboard
+                                    shellLauncher: root.sharedContainerShellLauncher
+                                    onClicked: page.openContainerDetail(containerDelegate.displayData)
+                                }
+                                Components.ContainerListItem {
+                                    id: standardItem
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    visible: page.configuration.containerLayout !== 1
+                                    modelData: containerDelegate.displayData
+                                    controller: page
+                                    clipboard: root.sharedClipboard
+                                    shellLauncher: root.sharedContainerShellLauncher
+                                    onClicked: page.openContainerDetail(containerDelegate.displayData)
+                                }
+                            }
                         }
-                        onHeightChanged: Qt.callLater(updatePageSize)
-                        onWidthChanged: Qt.callLater(updatePageSize)
-                        onCountChanged: Qt.callLater(updatePageSize)
-                        delegate: Item {
-                            id: containerDelegate
-                            required property var modelData
-                            readonly property var displayData: page.containerById(modelData.Id) || modelData
-                            Component.onCompleted: Qt.callLater(containerList.updatePageSize)
-                            onHeightChanged: {
-                                if (height > 0 && page.itemsPerPage === 1)
-                                    Qt.callLater(containerList.updatePageSize);
-                            }
-                            width: ListView.view ? ListView.view.width : parent.width
-                            implicitHeight: page.configuration.containerLayout === 1 ? modernItem.implicitHeight : standardItem.implicitHeight
-                            height: implicitHeight
-                            Components.ContainerListItemModern {
-                                id: modernItem
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                visible: page.configuration.containerLayout === 1
-                                modelData: containerDelegate.displayData
-                                controller: page
-                                clipboard: root.sharedClipboard
-                                shellLauncher: root.sharedContainerShellLauncher
-                                onClicked: page.openContainerDetail(containerDelegate.displayData)
-                            }
-                            Components.ContainerListItem {
-                                id: standardItem
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                visible: page.configuration.containerLayout !== 1
-                                modelData: containerDelegate.displayData
-                                controller: page
-                                clipboard: root.sharedClipboard
-                                shellLauncher: root.sharedContainerShellLauncher
-                                onClicked: page.openContainerDetail(containerDelegate.displayData)
-                            }
+                        Components.PaginationControl {
+                            id: pagination
+                            width: parent.width
+                            itemCount: dashboardController.filteredContainerCount
+                            page: dashboardController.currentPage
+                            pageSize: dashboardController.itemsPerPage
+                            onPageChange: requestedPage => dashboardController.goToPage(requestedPage)
                         }
-                    }
-                    Components.PaginationControl {
-                        id: pagination
-                        width: parent.width
-                        itemCount: dashboardController.filteredContainerCount
-                        page: dashboardController.currentPage
-                        pageSize: dashboardController.itemsPerPage
-                        onPageChange: requestedPage => dashboardController.goToPage(requestedPage)
-                    }
                     }
                     PlasmaComponents.Label {
                         anchors.centerIn: parent
@@ -346,7 +332,7 @@ PlasmoidItem {
             Components.ResourceItemsPage {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-            
+
                 controller: page
                 clipboard: root.sharedClipboard
                 unixSocketBridge: root.sharedUnixSocketBridge
@@ -360,7 +346,9 @@ PlasmoidItem {
                 active: visible
                 source: ""
                 onLoaded: {
-                    item.modelData = Qt.binding(function() { return page.currentDetailItem() || ({}); });
+                    item.modelData = Qt.binding(function () {
+                        return page.currentDetailItem() || ({});
+                    });
                 }
             }
             Connections {

@@ -107,12 +107,30 @@ Kirigami.ScrollablePage {
     readonly property string badgeStat2EnabledLabel: i18n("Show badge 2")
     readonly property string badgeStat3EnabledLabel: i18n("Show badge 3")
     readonly property var badgeStatOptions: [
-        { label: i18n("Running"), value: "running" },
-        { label: i18n("Stopped"), value: "stopped" },
-        { label: i18n("Paused"), value: "paused" },
-        { label: i18n("Restarting"), value: "restarting" },
-        { label: i18n("Failed"), value: "failed" },
-        { label: i18n("All"), value: "all" }
+        {
+            label: i18n("Running"),
+            value: "running"
+        },
+        {
+            label: i18n("Stopped"),
+            value: "stopped"
+        },
+        {
+            label: i18n("Paused"),
+            value: "paused"
+        },
+        {
+            label: i18n("Restarting"),
+            value: "restarting"
+        },
+        {
+            label: i18n("Failed"),
+            value: "failed"
+        },
+        {
+            label: i18n("All"),
+            value: "all"
+        }
     ]
     readonly property string refreshUsageEveryLabel: i18n("Refresh usage every")
     readonly property string secondsSuffix: i18n(" seconds")
@@ -159,11 +177,11 @@ Kirigami.ScrollablePage {
                 to: 3600
                 editable: true
 
-                textFromValue: function(value) {
+                textFromValue: function (value) {
                     return value + page.secondsSuffix;
                 }
 
-                valueFromText: function(text) {
+                valueFromText: function (text) {
                     return parseInt(text);
                 }
             }
@@ -204,11 +222,11 @@ Kirigami.ScrollablePage {
                 to: 3600
                 editable: true
 
-                textFromValue: function(value) {
+                textFromValue: function (value) {
                     return value + page.secondsSuffix;
                 }
 
-                valueFromText: function(text) {
+                valueFromText: function (text) {
                     return parseInt(text);
                 }
             }
@@ -245,26 +263,26 @@ Kirigami.ScrollablePage {
             QQC2.SpinBox {
                 id: largeServerStatsIntervalSpin
                 Kirigami.FormData.label: page.largeServerStatsIntervalLabel
-            
+
                 from: 15
                 to: 3600
                 editable: true
-            
-                textFromValue: function(value) {
+
+                textFromValue: function (value) {
                     return value + page.secondsSuffix;
                 }
-            
-                valueFromText: function(text) {
+
+                valueFromText: function (text) {
                     return parseInt(text);
                 }
             }
-            
+
             QQC2.Label {
                 text: page.largeServerStatsWarning
                 font: Kirigami.Theme.smallFont
                 wrapMode: Text.WordWrap
                 opacity: 0.75
-            
+
                 Layout.fillWidth: true
             }
 
@@ -280,11 +298,11 @@ Kirigami.ScrollablePage {
                 to: 3600
                 editable: true
 
-                textFromValue: function(value) {
+                textFromValue: function (value) {
                     return value + page.secondsSuffix;
                 }
 
-                valueFromText: function(text) {
+                valueFromText: function (text) {
                     return parseInt(text);
                 }
             }
@@ -293,11 +311,7 @@ Kirigami.ScrollablePage {
                 id: serverLayoutComboBox
                 Kirigami.FormData.label: page.serverLayoutLabel
 
-                model: [
-                    page.serverLayoutIcons,
-                    page.serverLayoutTwoColumns,
-                    page.serverLayoutThreeColumns   
-                ]
+                model: [page.serverLayoutIcons, page.serverLayoutTwoColumns, page.serverLayoutThreeColumns]
             }
 
             RowLayout {
@@ -314,7 +328,7 @@ Kirigami.ScrollablePage {
                     text: page.volumesLabel
                 }
             }
-            
+
             QQC2.Label {
                 text: page.extraServerCallsNote
                 font: Kirigami.Theme.smallFont
@@ -334,11 +348,11 @@ Kirigami.ScrollablePage {
                 to: 3600
                 editable: true
 
-                textFromValue: function(value) {
+                textFromValue: function (value) {
                     return value + page.secondsSuffix;
                 }
 
-                valueFromText: function(text) {
+                valueFromText: function (text) {
                     return parseInt(text);
                 }
             }
@@ -433,12 +447,7 @@ Kirigami.ScrollablePage {
                 id: logSizeComboBox
                 Kirigami.FormData.label: page.logSizeFontLabel
 
-                model: [
-                    page.logSizeSmaller,
-                    page.logSizeSmall,
-                    page.logSizeMedium,
-                    page.logSizeLarge
-                ]
+                model: [page.logSizeSmaller, page.logSizeSmall, page.logSizeMedium, page.logSizeLarge]
             }
         }
 

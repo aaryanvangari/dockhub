@@ -135,7 +135,6 @@ Kirigami.ScrollablePage {
                     host: (serverEntries[i] || {}).host || "",
                     active: (serverEntries[i] || {}).enabled !== false,
                     connectionType: (connEntries[i] || {}).connectionType || "http",
-                
                     sshHost: (connEntries[i] || {}).sshHost || "",
                     sshPort: Number((connEntries[i] || {}).sshPort) || 22,
                     sshUser: (connEntries[i] || {}).sshUser || "",
@@ -163,7 +162,6 @@ Kirigami.ScrollablePage {
 
             connEntries.push({
                 connectionType: entry.connectionType || "http",
-            
                 sshHost: entry.sshHost,
                 sshPort: entry.sshPort,
                 sshUser: entry.sshUser,
@@ -244,12 +242,8 @@ Kirigami.ScrollablePage {
                     QQC2.ComboBox {
                         Layout.fillWidth: true
 
-                        model: [
-                            rootPage.connectionHttp,
-                            rootPage.connectionSocket,
-                            rootPage.connectionSsh
-                        ]
-                        
+                        model: [rootPage.connectionHttp, rootPage.connectionSocket, rootPage.connectionSsh]
+
                         currentIndex: {
                             switch (serverDelegate.connectionType) {
                             case "socket":
@@ -260,16 +254,12 @@ Kirigami.ScrollablePage {
                                 return 0;
                             }
                         }
-                        
-                        onActivated: function(comboIndex) {
+
+                        onActivated: function (comboIndex) {
                             const types = ["http", "socket", "ssh"];
-                        
-                            serversModel.setProperty(
-                                serverDelegate.index,
-                                "connectionType",
-                                types[comboIndex]
-                            );
-                        
+
+                            serversModel.setProperty(serverDelegate.index, "connectionType", types[comboIndex]);
+
                             rootPage.saveServers();
                         }
                     }
@@ -281,30 +271,24 @@ Kirigami.ScrollablePage {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
                 visible: serverDelegate.connectionType !== "ssh"
-            
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-            
+
                     QQC2.Label {
-                        text: serverDelegate.connectionType === "socket"
-                              ? rootPage.socketPathLabel
-                              : rootPage.hostUrlLabel
+                        text: serverDelegate.connectionType === "socket" ? rootPage.socketPathLabel : rootPage.hostUrlLabel
                     }
-            
+
                     QQC2.TextField {
                         Layout.fillWidth: true
-            
-                        placeholderText: serverDelegate.connectionType === "socket"
-                                         ? "/run/user/1000/docker.sock"
-                                         : "http://host:2375"
-            
+
+                        placeholderText: serverDelegate.connectionType === "socket" ? "/run/user/1000/docker.sock" : "http://host:2375"
+
                         text: serverDelegate.host
-            
-                        inputMethodHints: serverDelegate.connectionType === "http"
-                                          ? Qt.ImhUrlCharactersOnly
-                                          : Qt.ImhNone
-            
+
+                        inputMethodHints: serverDelegate.connectionType === "http" ? Qt.ImhUrlCharactersOnly : Qt.ImhNone
+
                         onTextEdited: {
                             serversModel.setProperty(serverDelegate.index, "host", text);
                             rootPage.saveServers();
@@ -312,47 +296,47 @@ Kirigami.ScrollablePage {
                     }
                 }
             }
-            
+
             // SSH host and port.
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
                 visible: serverDelegate.connectionType === "ssh"
-            
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-            
+
                     QQC2.Label {
                         text: rootPage.sshHostLabel
                     }
-            
+
                     QQC2.TextField {
                         Layout.fillWidth: true
                         placeholderText: "Server Name or IP"
                         text: serverDelegate.sshHost
-            
+
                         onTextEdited: {
                             serversModel.setProperty(serverDelegate.index, "sshHost", text);
                             rootPage.saveServers();
                         }
                     }
                 }
-            
+
                 ColumnLayout {
                     Layout.preferredWidth: 100
                     spacing: 2
-            
+
                     QQC2.Label {
                         text: rootPage.sshPortLabel
                     }
-            
+
                     QQC2.SpinBox {
                         Layout.fillWidth: true
                         from: 1
                         to: 65535
                         value: serverDelegate.sshPort
-            
+
                         onValueModified: {
                             serversModel.setProperty(serverDelegate.index, "sshPort", value);
                             rootPage.saveServers();
@@ -360,112 +344,104 @@ Kirigami.ScrollablePage {
                     }
                 }
             }
-            
+
             // SSH username and identity file.
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
                 visible: serverDelegate.connectionType === "ssh"
-            
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-            
+
                     QQC2.Label {
                         text: rootPage.sshUserLabel
                     }
-            
+
                     QQC2.TextField {
                         Layout.fillWidth: true
                         placeholderText: "john"
                         text: serverDelegate.sshUser
-            
+
                         onTextEdited: {
                             serversModel.setProperty(serverDelegate.index, "sshUser", text);
                             rootPage.saveServers();
                         }
                     }
                 }
-            
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-            
+
                     QQC2.Label {
                         text: rootPage.sshIdentityFileLabel
                     }
-            
+
                     QQC2.TextField {
                         Layout.fillWidth: true
                         placeholderText: "~/.ssh/id_ed25519"
                         text: serverDelegate.sshIdentityFile
-            
+
                         onTextEdited: {
-                            serversModel.setProperty(
-                                serverDelegate.index,
-                                "sshIdentityFile",
-                                text
-                            );
+                            serversModel.setProperty(serverDelegate.index, "sshIdentityFile", text);
                             rootPage.saveServers();
                         }
                     }
                 }
             }
-            
+
             // Remote Docker socket.
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
                 visible: serverDelegate.connectionType === "ssh"
-            
+
                 QQC2.Label {
                     text: rootPage.sshSocketPathLabel
                 }
-            
+
                 QQC2.TextField {
                     Layout.fillWidth: true
                     placeholderText: "/var/run/docker.sock"
                     text: serverDelegate.sshSocketPath
-            
+
                     onTextEdited: {
-                        serversModel.setProperty(
-                            serverDelegate.index,
-                            "sshSocketPath",
-                            text
-                        );
+                        serversModel.setProperty(serverDelegate.index, "sshSocketPath", text);
                         rootPage.saveServers();
                     }
                 }
             }
-            
+
             // Common server controls.
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
-            
+
                 Item {
                     Layout.fillWidth: true
                 }
-            
+
                 QQC2.CheckBox {
                     text: rootPage.enabledLabel
                     checked: serverDelegate.active
                     Layout.alignment: Qt.AlignVCenter
-            
+
                     onToggled: {
                         serversModel.setProperty(serverDelegate.index, "active", checked);
                         rootPage.saveServers();
                     }
                 }
-            
+
                 QQC2.ToolButton {
                     icon.name: IconNames.remove
                     display: QQC2.AbstractButton.IconOnly
                     Layout.alignment: Qt.AlignVCenter
-            
+
                     QQC2.ToolTip.text: rootPage.deleteServerTooltip
                     QQC2.ToolTip.visible: hovered
-            
+
                     onClicked: {
                         serversModel.remove(serverDelegate.index);
                         rootPage.saveServers();
@@ -531,7 +507,6 @@ Kirigami.ScrollablePage {
                     host: "",
                     connectionType: "http",
                     active: true,
-                
                     sshHost: "",
                     sshPort: 22,
                     sshUser: "",

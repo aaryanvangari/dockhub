@@ -23,7 +23,7 @@ Item {
     property var resourceCache: ({})
     property var resourceRequests: ({})
     property var pendingResourceLoad: null
-    
+
     property var pendingStatsQueue: []
     property var statsServer: null
     property var activeStatsRequests: []
@@ -84,47 +84,44 @@ Item {
         // Stop tunnels belonging to the previous configuration.
         if (page.sshTunnelManager)
             page.sshTunnelManager.stopAllTunnels();
-    
+
         try {
             const configured = JSON.parse(page.configuration.servers || "[]");
             const connConfigured = JSON.parse(page.configuration.connectionType || "[]");
-    
+
             const loadedServers = [];
-    
+
             // Preserve the original index when accessing connection settings.
             for (let i = 0; i < configured.length; ++i) {
                 const s = configured[i] || {};
                 const c = connConfigured[i] || {};
-    
+
                 const connType = c.connectionType || "http";
-    
+
                 // Disabled servers are skipped, but their indexes are preserved.
                 if (s.enabled === false || !s.name)
                     continue;
-    
+
                 // HTTP and socket connections require a host/path.
                 // SSH connections use their separate SSH configuration.
                 if (connType !== "ssh" && !s.host)
                     continue;
-    
+
                 loadedServers.push({
                     serverId: "dockhub-server-" + i,
-    
                     name: s.name,
                     url: connType === "ssh" ? "" : s.host,
                     apiPrefix: "",
                     connectionType: connType,
-    
+
                     // SSH configuration
                     sshHost: c.sshHost || "",
                     sshPort: Number(c.sshPort) || 22,
                     sshUser: c.sshUser || "",
                     sshIdentityFile: c.sshIdentityFile || "",
                     sshSocketPath: c.sshSocketPath || "",
-    
                     connectionReady: connType !== "ssh",
                     connectionError: "",
-    
                     online: false,
                     running: 0,
                     containers: 0,
@@ -144,38 +141,30 @@ Item {
                     minApiVersion: "—"
                 });
             }
-    
+
             page.servers = loadedServers;
-    
+
             // Start SSH tunnels after the server list has been populated.
             for (let i = 0; i < loadedServers.length; ++i) {
                 const server = loadedServers[i];
-    
+
                 if (server.connectionType !== "ssh")
                     continue;
-    
+
                 if (!page.sshTunnelManager) {
                     page.updateSshServer(server.serverId, {
                         connectionError: "SSH tunnel manager is unavailable."
                     });
                     continue;
                 }
-    
-                page.sshTunnelManager.startTunnel(
-                    server.serverId,
-                    server.sshHost,
-                    server.sshPort,
-                    server.sshUser,
-                    server.sshIdentityFile,
-                    server.sshSocketPath
-                );
+
+                page.sshTunnelManager.startTunnel(server.serverId, server.sshHost, server.sshPort, server.sshUser, server.sshIdentityFile, server.sshSocketPath);
             }
-    
+
             // HTTP and socket servers can be refreshed immediately.
             // SSH servers will be refreshed when their tunnels are ready.
             page.refreshDashboard();
             page.refreshTooltipData();
-    
         } catch (e) {
             page.servers = [];
             page.errorText = Shared.Strings.couldNotReadSavedServerSettings;
@@ -207,24 +196,23 @@ Item {
 
     function updateSshServer(serverId, values) {
         const updated = page.servers.slice();
-    
-        const index = updated.findIndex(function(server) {
+
+        const index = updated.findIndex(function (server) {
             return server.serverId === serverId;
         });
-    
+
         if (index < 0)
             return false;
-    
+
         updated[index] = Object.assign({}, updated[index], values);
-    
+
         page.servers = updated;
-    
+
         // Keep the selected server reference synchronized.
-        if (page.selectedServer &&
-            page.selectedServer.serverId === serverId) {
+        if (page.selectedServer && page.selectedServer.serverId === serverId) {
             page.selectedServer = updated[index];
         }
-    
+
         return true;
     }
 
@@ -413,8 +401,7 @@ Item {
                     }
                 }
 
-                if (containerResult.success && containers !== null && containers !== undefined &&
-                    typeof containers.length === "number") {
+                if (containerResult.success && containers !== null && containers !== undefined && typeof containers.length === "number") {
                     let running = 0, stopped = 0, paused = 0, restarting = 0, failed = 0;
 
                     for (let j = 0; j < containers.length; ++j) {
@@ -448,10 +435,7 @@ Item {
                         online: true
                     };
                 } else {
-                    console.log("[DockHub Tooltip] " + server.name + " containers unavailable: " +
-                                (containerResult.error || (containerResult.success
-                                    ? "unexpected response body (" + typeof containerResult.data + ")"
-                                    : "request failed")));
+                    console.log("[DockHub Tooltip] " + server.name + " containers unavailable: " + (containerResult.error || (containerResult.success ? "unexpected response body (" + typeof containerResult.data + ")" : "request failed")));
 
                     result[serverIndex] = {
                         name: server.name,
@@ -555,10 +539,8 @@ Item {
 
     function openServer(server) {
         page.stopStatsPolling();
-        if (server.connectionType === "ssh" &&
-            !server.connectionReady) {
-            page.errorText = server.connectionError ||
-                             "SSH tunnel is not ready yet.";
+        if (server.connectionType === "ssh" && !server.connectionReady) {
+            page.errorText = server.connectionError || "SSH tunnel is not ready yet.";
             return;
         }
         selectedServer = server;
@@ -589,43 +571,43 @@ Item {
     function openResource(resource, forceRefresh, resourceData) {
         if (!selectedServer)
             return;
-    
+
         const server = selectedServer;
-    
+
         if (resource === "Logs") {
             // Cancel a resource load that has been queued but not started.
             page.pendingResourceLoad = null;
             resourceRequestStartTimer.stop();
-    
+
             // Set the log target before activating the Logs resource.
             page.logsContainerId = resourceData ? String(resourceData.id || "") : "";
             page.logsContainerName = resourceData ? String(resourceData.name || "") : "";
-    
+
             page.resourcePage = 0;
             page.resourceItems = [];
             page.resourceError = "";
             page.resourceLoading = false;
-    
+
             page.expandedNetworkId = "";
             page.expandedVolumeName = "";
             page.expandedImageId = "";
             page.expandedStackName = "";
-    
+
             page.selectedResource = "Logs";
-    
+
             // Discard queued dashboard stats while Logs is active.
             page.pendingStatsQueue = [];
             page.statsServer = null;
             statsRefreshTimer.stop();
-    
+
             return;
         }
-    
+
         const cacheKey = server.url + "|" + resource;
         const cached = page.resourceCache[cacheKey];
         const refreshInterval = Math.max(1, Number(page.configuration.updateInterval || 30)) * 1000;
         const cacheIsFresh = cached && Date.now() - Number(cached.updatedAt || 0) < refreshInterval;
-    
+
         selectedResource = resource;
         selectedResourceItem = null;
         resourcePage = 0;
@@ -633,28 +615,26 @@ Item {
         expandedVolumeName = "";
         expandedImageId = "";
         expandedStackName = "";
-    
+
         resourceItems = cached ? cached.data : [];
         resourceError = "";
         resourceLoading = !cached;
-    
+
         const applyResult = function (result) {
-            if (!page.selectedServer ||
-                page.selectedServer.url !== server.url ||
-                page.selectedResource !== resource) {
+            if (!page.selectedServer || page.selectedServer.url !== server.url || page.selectedResource !== resource) {
                 return;
             }
-    
+
             page.resourceLoading = false;
-    
+
             if (!result.success) {
                 page.resourceError = result.error || Shared.Strings.resourceError(resource);
                 return;
             }
-    
+
             page.resourceItems = result.data || [];
         };
-    
+
         if (resource === "Stacks") {
             page.resourceItems = page.buildStackItems(page.containers);
             page.resourceLoading = false;
@@ -708,16 +688,11 @@ Item {
         if (!selectedResourceItem)
             return ({});
         const collection = detailKind === "Containers" ? containers : resourceItems;
-        const key = detailKind === "Containers" || detailKind === "Images" || detailKind === "Networks"
-            ? "Id" : "name";
-        const wanted = detailKind === "Volumes"
-            ? (selectedResourceItem.Name || selectedResourceItem.name)
-            : (selectedResourceItem[key] || selectedResourceItem.Id);
+        const key = detailKind === "Containers" || detailKind === "Images" || detailKind === "Networks" ? "Id" : "name";
+        const wanted = detailKind === "Volumes" ? (selectedResourceItem.Name || selectedResourceItem.name) : (selectedResourceItem[key] || selectedResourceItem.Id);
         for (let i = 0; i < collection.length; ++i) {
             const candidate = collection[i];
-            const value = detailKind === "Volumes"
-                ? (candidate.Name || candidate.name)
-                : (candidate[key] || candidate.Id);
+            const value = detailKind === "Volumes" ? (candidate.Name || candidate.name) : (candidate[key] || candidate.Id);
             if (value === wanted)
                 return candidate;
         }
@@ -755,9 +730,7 @@ Item {
         }
 
         DockerApi.inspectContainer(server, id, function (result) {
-            if (!page.selectedServer || page.selectedServer.url !== server.url ||
-                page.detailKind !== "Containers" || !page.selectedResourceItem ||
-                page.selectedResourceItem.Id !== id)
+            if (!page.selectedServer || page.selectedServer.url !== server.url || page.detailKind !== "Containers" || !page.selectedResourceItem || page.selectedResourceItem.Id !== id)
                 return;
 
             const current = page.containers.slice();
@@ -794,9 +767,7 @@ Item {
     }
 
     function refreshCurrentResource() {
-        if (!page.selectedServer ||
-            page.selectedResource === "" ||
-            page.selectedResource === "Logs") {
+        if (!page.selectedServer || page.selectedResource === "" || page.selectedResource === "Logs") {
             return;
         }
 
@@ -897,27 +868,30 @@ Item {
 
     function recomputeVisibleContainers(resetPage, scheduleStats) {
         const filtered = page.filterContainers(page.allContainers, page.containerSearchQuery);
-        if (resetPage) page.currentPage = 0;
+        if (resetPage)
+            page.currentPage = 0;
         const maxPage = Math.max(0, Math.ceil(filtered.length / Math.max(1, page.itemsPerPage)) - 1);
         page.currentPage = Math.min(page.currentPage, maxPage);
-        page.visibleContainers = filtered.slice(page.currentPage * page.itemsPerPage,
-                                                (page.currentPage + 1) * page.itemsPerPage);
+        page.visibleContainers = filtered.slice(page.currentPage * page.itemsPerPage, (page.currentPage + 1) * page.itemsPerPage);
         if (scheduleStats !== false)
             page.scheduleVisibleStats(false);
     }
 
     function setPageSize(height, delegateHeight) {
         page.pageContentHeight = height;
-        if (!(delegateHeight > 0)) return;
+        if (!(delegateHeight > 0))
+            return;
         const count = Math.max(1, Math.floor(height / Math.max(1, delegateHeight + 2)));
-        if (count === page.itemsPerPage) return;
+        if (count === page.itemsPerPage)
+            return;
         page.itemsPerPage = count;
         page.recomputeVisibleContainers(false);
     }
 
     function goToPage(index) {
         const next = Math.max(0, Math.min(index, page.totalPages - 1));
-        if (next === page.currentPage) return;
+        if (next === page.currentPage)
+            return;
         ++page.statsGeneration;
         page.currentPage = next;
         page.recomputeVisibleContainers(false);
@@ -926,7 +900,8 @@ Item {
     property int statsGeneration: 0
     function scheduleVisibleStats(force) {
         const server = page.selectedServer;
-        if (!server || page.selectedResource !== "") return;
+        if (!server || page.selectedResource !== "")
+            return;
         ++page.statsGeneration;
         const generation = page.statsGeneration;
         page.pendingStatsQueue = [];
@@ -934,18 +909,24 @@ Item {
         const requests = [];
         for (let i = 0; i < page.visibleContainers.length; ++i) {
             const c = page.visibleContainers[i];
-            if (c.State !== "running") continue;
-            const active = page.activeStatsRequests.some(function(request) {
+            if (c.State !== "running")
+                continue;
+            const active = page.activeStatsRequests.some(function (request) {
                 return request.url === server.url && request.id === c.Id;
             });
-            if (active) continue;
+            if (active)
+                continue;
             const key = server.serverId + "|" + c.Id;
             const cached = page.statsCache[key];
             if (!force && cached && Date.now() - cached.lastUpdated < 5000) {
                 page.applyStats(c.Id, cached.data);
                 continue;
             }
-            requests.push({id: c.Id, generation: generation, key: key});
+            requests.push({
+                id: c.Id,
+                generation: generation,
+                key: key
+            });
         }
         page.pendingStatsQueue = requests;
         statsRefreshTimer.restart();
@@ -954,12 +935,14 @@ Item {
     function applyStats(id, stats) {
         let found = false;
         for (let i = 0; i < page.allContainers.length; ++i) {
-            if (page.allContainers[i].Id !== id) continue;
+            if (page.allContainers[i].Id !== id)
+                continue;
             page.allContainers[i].stats = stats;
             found = true;
             break;
         }
-        if (!found) return;
+        if (!found)
+            return;
         for (let i = 0; i < page.containers.length; ++i) {
             if (page.containers[i].Id === id)
                 page.containers[i].stats = stats;
@@ -1388,10 +1371,7 @@ Item {
         page.serverSummary = summary;
 
         page.requestResourceData(server, "Images", function (result) {
-            if (result.success &&
-                page.selectedServer &&
-                page.selectedServer.url === server.url &&
-                page.selectedResource !== "Logs") {
+            if (result.success && page.selectedServer && page.selectedServer.url === server.url && page.selectedResource !== "Logs") {
                 page.serverSummary = Object.assign({}, page.serverSummary, {
                     images: result.data.length
                 });
@@ -1399,10 +1379,7 @@ Item {
         }, !!forceResourceRefresh);
 
         page.requestResourceData(server, "Volumes", function (result) {
-            if (result.success &&
-                page.selectedServer &&
-                page.selectedServer.url === server.url &&
-                page.selectedResource !== "Logs") {
+            if (result.success && page.selectedServer && page.selectedServer.url === server.url && page.selectedResource !== "Logs") {
                 page.serverSummary = Object.assign({}, page.serverSummary, {
                     volumes: result.data.length
                 });
@@ -1410,10 +1387,7 @@ Item {
         }, !!forceResourceRefresh);
 
         page.requestResourceData(server, "Networks", function (result) {
-            if (result.success &&
-                page.selectedServer &&
-                page.selectedServer.url === server.url &&
-                page.selectedResource !== "Logs") {
+            if (result.success && page.selectedServer && page.selectedServer.url === server.url && page.selectedResource !== "Logs") {
                 page.serverSummary = Object.assign({}, page.serverSummary, {
                     networks: result.data.length
                 });
@@ -1421,10 +1395,7 @@ Item {
         }, !!forceResourceRefresh);
 
         page.requestResourceData(server, "Events", function (result) {
-            if (result.success &&
-                page.selectedServer &&
-                page.selectedServer.url === server.url &&
-                page.selectedResource !== "Logs")
+            if (result.success && page.selectedServer && page.selectedServer.url === server.url && page.selectedResource !== "Logs")
                 return;
 
             page.serverSummary = Object.assign({}, page.serverSummary, {
@@ -1457,7 +1428,7 @@ Item {
             if (result.success) {
                 page.errorText = "";
 
-                const sorted = result.data.slice().sort(function(a, b) {
+                const sorted = result.data.slice().sort(function (a, b) {
                     const delta = Number(b.Created || 0) - Number(a.Created || 0);
                     return delta || String(a.Id || "").localeCompare(String(b.Id || ""));
                 });
@@ -1480,9 +1451,13 @@ Item {
                 });
                 page.setContainers(page.allContainers.slice());
                 const liveIds = ({});
-                for (let i = 0; i < page.allContainers.length; ++i) liveIds[page.selectedServer.serverId + "|" + page.allContainers[i].Id] = true;
+                for (let i = 0; i < page.allContainers.length; ++i)
+                    liveIds[page.selectedServer.serverId + "|" + page.allContainers[i].Id] = true;
                 const cache = Object.assign({}, page.statsCache);
-                Object.keys(cache).forEach(function(key) { if (key.indexOf(page.selectedServer.serverId + "|") === 0 && !liveIds[key]) delete cache[key]; });
+                Object.keys(cache).forEach(function (key) {
+                    if (key.indexOf(page.selectedServer.serverId + "|") === 0 && !liveIds[key])
+                        delete cache[key];
+                });
                 page.statsCache = cache;
                 page.recomputeVisibleContainers(false, false);
 
@@ -1506,21 +1481,18 @@ Item {
         page.statsServer = null;
         page.statsUpdateBuffer = ({});
         page.statsUpdateCount = 0;
-    
+
         statsRefreshTimer.stop();
         listWideStatsTimer.stop();
     }
 
     function queueStatsRequest(server, id) {
-        if (!server || !id ||
-            page.selectedResource !== "" ||
-            !page.selectedServer ||
-            page.selectedServer.url !== server.url) {
+        if (!server || !id || page.selectedResource !== "" || !page.selectedServer || page.selectedServer.url !== server.url) {
             return;
         }
 
         // Do not queue a request already in progress.
-        const active = page.activeStatsRequests.some(function(request) {
+        const active = page.activeStatsRequests.some(function (request) {
             return request.url === server.url && request.id === id;
         });
 
@@ -1528,16 +1500,18 @@ Item {
             return;
 
         // Do not queue the same container twice.
-        const queued = page.pendingStatsQueue.some(function(request) {
+        const queued = page.pendingStatsQueue.some(function (request) {
             return request.id === id;
         });
 
         if (queued)
             return;
 
-        page.pendingStatsQueue = page.pendingStatsQueue.concat([{
-            id: id
-        }]);
+        page.pendingStatsQueue = page.pendingStatsQueue.concat([
+            {
+                id: id
+            }
+        ]);
 
         statsRefreshTimer.restart();
     }
@@ -1547,25 +1521,19 @@ Item {
         if (!server || page.selectedResource !== "")
             return;
 
-        if (!page.statsServer ||
-            page.statsServer.url !== server.url) {
+        if (!page.statsServer || page.statsServer.url !== server.url) {
             page.pendingStatsQueue = [];
             page.statsUpdateBuffer = ({});
             page.statsUpdateCount = 0;
             page.statsServer = server;
         }
 
-        const runningContainers = containerList.filter(function(container) {
+        const runningContainers = containerList.filter(function (container) {
             return container.State === "running";
         });
 
         // Select the list-wide refresh interval based on server size.
-        page.listWideStatsInterval = runningContainers.length <= 7
-                                        ? 5000
-                                        : Math.max(
-                                            15,
-                                            page.configuration.largeServerStatsInterval || 120
-                                        ) * 1000;
+        page.listWideStatsInterval = runningContainers.length <= 7 ? 5000 : Math.max(15, page.configuration.largeServerStatsInterval || 120) * 1000;
         for (let i = 0; i < runningContainers.length; ++i)
             page.queueStatsRequest(server, runningContainers[i].Id);
     }
@@ -1595,81 +1563,78 @@ Item {
     }
 
     function hasActiveStatsRequests(serverUrl) {
-        return page.activeStatsRequests.some(function(request) {
+        return page.activeStatsRequests.some(function (request) {
             return request.url === serverUrl;
         });
     }
 
     function requestNextContainerStats() {
-        if (!page.selectedServer ||
-            page.selectedResource !== "" ||
-            !page.statsServer ||
-            page.selectedServer.url !== page.statsServer.url) {
-    
+        if (!page.selectedServer || page.selectedResource !== "" || !page.statsServer || page.selectedServer.url !== page.statsServer.url) {
             page.pendingStatsQueue = [];
             listWideStatsTimer.stop();
             return;
         }
-    
+
         const server = page.statsServer;
-    
+
         // Diagnostic mode: launch every request for the visible page at once.
         while (page.pendingStatsQueue.length > 0) {
             const queued = page.pendingStatsQueue.shift();
             const id = queued.id;
-    
-            page.activeStatsRequests = page.activeStatsRequests.concat([{
-                url: server.url,
-                id: id
-            }]);
-    
-            DockerApi.containerStats(server, id, function(result) {
-                page.activeStatsRequests = page.activeStatsRequests.filter(function(request) {
+
+            page.activeStatsRequests = page.activeStatsRequests.concat([
+                {
+                    url: server.url,
+                    id: id
+                }
+            ]);
+
+            DockerApi.containerStats(server, id, function (result) {
+                page.activeStatsRequests = page.activeStatsRequests.filter(function (request) {
                     return request.url !== server.url || request.id !== id;
                 });
-    
-                const stillCurrent =
-                    page.selectedServer &&
-                    page.selectedServer.url === server.url &&
-                    page.selectedResource === "" &&
-                    queued.generation === page.statsGeneration &&
-                    page.visibleContainers.some(function(c) { return c.Id === id; });
-    
+
+                const stillCurrent = page.selectedServer && page.selectedServer.url === server.url && page.selectedResource === "" && queued.generation === page.statsGeneration && page.visibleContainers.some(function (c) {
+                    return c.Id === id;
+                });
+
                 if (result.success && stillCurrent) {
-                    const containerExists = page.containers.some(function(container) {
-                        return container.Id === id &&
-                               container.State === "running";
+                    const containerExists = page.containers.some(function (container) {
+                        return container.Id === id && container.State === "running";
                     });
-    
+
                     if (containerExists) {
                         const cache = Object.assign({}, page.statsCache);
-                        cache[queued.key] = {data: result.data, lastUpdated: Date.now()};
+                        cache[queued.key] = {
+                            data: result.data,
+                            lastUpdated: Date.now()
+                        };
                         page.statsCache = cache;
                         page.applyStats(id, result.data);
                     }
                 }
-    
+
                 if (!stillCurrent) {
                     return;
                 }
-    
+
                 // More requests remain: continue filling available slots.
                 if (page.pendingStatsQueue.length > 0) {
                     statsRefreshTimer.restart();
                     return;
                 }
-    
+
                 // No queued requests remain, but other requests may still
                 // be in flight.
                 if (page.hasActiveStatsRequests(server.url))
                     return;
-    
-                // The entire cycle has completed. Apply the remaining
-                // partial batch before scheduling the next cycle.
+
+            // The entire cycle has completed. Apply the remaining
+            // partial batch before scheduling the next cycle.
             }, unixSocketBridge);
         }
     }
-    
+
     function toggleExpanded(container) {
         if (page.expandedId === container.Id) {
             page.expandedId = "";
@@ -1687,12 +1652,8 @@ Item {
             return;
 
         // Fetch inspect information immediately.
-        DockerApi.inspectContainer(server, container.Id, function(result) {
-            if (!result.success ||
-                !page.selectedServer ||
-                page.selectedServer.url !== server.url ||
-                page.selectedResource !== "" ||
-                page.expandedId !== container.Id) {
+        DockerApi.inspectContainer(server, container.Id, function (result) {
+            if (!result.success || !page.selectedServer || page.selectedServer.url !== server.url || page.selectedResource !== "" || page.expandedId !== container.Id) {
                 return;
             }
 
@@ -1714,7 +1675,6 @@ Item {
         page.queueStatsRequest(server, container.Id);
     }
 
-
     function setContainerState(container, start, resume) {
         const server = page.selectedServer;
 
@@ -1724,9 +1684,7 @@ Item {
         const callback = function (result) {
             if (result.success) {
                 page.errorText = "";
-                page.noticeText = resume ? Shared.Strings.containerResumed
-                                         : start ? Shared.Strings.containerStarted
-                                                 : Shared.Strings.containerStopped;
+                page.noticeText = resume ? Shared.Strings.containerResumed : start ? Shared.Strings.containerStarted : Shared.Strings.containerStopped;
             } else {
                 page.noticeText = "";
                 page.errorText = result.error || Shared.Strings.actionFailed;
@@ -1833,7 +1791,7 @@ Item {
         onTriggered: {
             if (page.selectedResource === "Logs")
                 return;
-        
+
             if (page.selectedResource !== "")
                 page.refreshCurrentResource();
         }
@@ -1888,10 +1846,10 @@ Item {
     // Refresh stats for all running containers.
     Timer {
         id: listWideStatsTimer
-    
+
         interval: page.listWideStatsInterval
         repeat: false
-    
+
         onTriggered: {}
     }
 
@@ -1937,7 +1895,7 @@ Item {
         function onSelectedResourceChanged() {
             if (page.selectedResource !== "") {
                 page.stopStatsPolling();
-        
+
                 if (page.selectedResource === "Logs") {
                     page.pendingResourceLoad = null;
                     resourceRequestStartTimer.stop();
@@ -1952,58 +1910,56 @@ Item {
 
     Connections {
         target: page.sshTunnelManager
-    
+
         function onTunnelStarted(serverId, localUrl) {
             console.log("[DockHub SSH] Tunnel ready:", serverId, localUrl);
-    
+
             const updated = page.updateSshServer(serverId, {
                 url: localUrl,
                 connectionReady: true,
                 connectionError: "",
                 online: false
             });
-    
+
             if (!updated) {
                 // The server was removed while its tunnel was starting.
                 page.sshTunnelManager.stopTunnel(serverId);
                 return;
             }
-    
+
             // Now the server behaves like a normal HTTP Docker endpoint.
             page.refreshDashboard();
             page.refreshTooltipData();
-    
-            if (page.selectedServer &&
-                page.selectedServer.serverId === serverId) {
+
+            if (page.selectedServer && page.selectedServer.serverId === serverId) {
                 page.refreshContainers(true);
             }
         }
-    
+
         function onTunnelFailed(serverId, error) {
             console.error("[DockHub SSH] Tunnel failed:", serverId, error);
-    
+
             page.updateSshServer(serverId, {
                 url: "",
                 connectionReady: false,
                 connectionError: error,
                 online: false
             });
-    
-            if (page.selectedServer &&
-                page.selectedServer.serverId === serverId) {
+
+            if (page.selectedServer && page.selectedServer.serverId === serverId) {
                 page.errorText = error;
             }
         }
-    
+
         function onTunnelStopped(serverId) {
             console.log("[DockHub SSH] Tunnel stopped:", serverId);
         }
-    
+
         function onTunnelOutput(serverId, output) {
             console.log("[DockHub SSH]", serverId, output.trim());
         }
     }
-    
+
     Component.onCompleted: loadServers()
     Component.onDestruction: {
         statsRefreshTimer.stop();

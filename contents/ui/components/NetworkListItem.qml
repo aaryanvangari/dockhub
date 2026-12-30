@@ -11,7 +11,7 @@ Item {
     required property var modelData
     property var controller
     property var clipboard
-    signal clicked()
+    signal clicked
     width: ListView.view ? ListView.view.width : parent.width
     implicitHeight: content.implicitHeight + 6
 

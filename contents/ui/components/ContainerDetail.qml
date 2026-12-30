@@ -27,8 +27,9 @@ ColumnLayout {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
-        QQC2.ScrollBar.vertical: DetailScrollBar { targetFlickable: detailFlickable }
-
+        QQC2.ScrollBar.vertical: DetailScrollBar {
+            targetFlickable: detailFlickable
+        }
 
         Column {
             id: detailContent

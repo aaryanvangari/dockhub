@@ -45,7 +45,6 @@ Kirigami.ScrollablePage {
     property color cfg_logWarnDarkDefault: "#ffc05c"
     property color cfg_logDimLightDefault: "#1769aa"
     property color cfg_logDimDarkDefault: "#74baff"
-    
 
     // Plasma initializes each config page with the complete configuration map.
     property int cfg_updateInterval: 30
@@ -131,11 +130,16 @@ Kirigami.ScrollablePage {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    QQC2.Label { text: page.runningLabel; font.bold: true }
+                    QQC2.Label {
+                        text: page.runningLabel
+                        font.bold: true
+                    }
                     RowLayout {
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.lightThemeLabel }
+                            QQC2.Label {
+                                text: page.lightThemeLabel
+                            }
                             ColorButton {
                                 id: runningLight
                                 color: page.cfg_statusRunningLight
@@ -144,7 +148,9 @@ Kirigami.ScrollablePage {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.darkThemeLabel }
+                            QQC2.Label {
+                                text: page.darkThemeLabel
+                            }
                             ColorButton {
                                 id: runningDark
                                 color: page.cfg_statusRunningDark
@@ -156,11 +162,16 @@ Kirigami.ScrollablePage {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    QQC2.Label { text: page.stoppedLabel; font.bold: true }
+                    QQC2.Label {
+                        text: page.stoppedLabel
+                        font.bold: true
+                    }
                     RowLayout {
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.lightThemeLabel }
+                            QQC2.Label {
+                                text: page.lightThemeLabel
+                            }
                             ColorButton {
                                 id: stoppedLight
                                 color: page.cfg_statusStoppedLight
@@ -169,7 +180,9 @@ Kirigami.ScrollablePage {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.darkThemeLabel }
+                            QQC2.Label {
+                                text: page.darkThemeLabel
+                            }
                             ColorButton {
                                 id: stoppedDark
                                 color: page.cfg_statusStoppedDark
@@ -181,11 +194,16 @@ Kirigami.ScrollablePage {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    QQC2.Label { text: page.pausedLabel; font.bold: true }
+                    QQC2.Label {
+                        text: page.pausedLabel
+                        font.bold: true
+                    }
                     RowLayout {
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.lightThemeLabel }
+                            QQC2.Label {
+                                text: page.lightThemeLabel
+                            }
                             ColorButton {
                                 id: pausedLight
                                 color: page.cfg_statusPausedLight
@@ -194,7 +212,9 @@ Kirigami.ScrollablePage {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.darkThemeLabel }
+                            QQC2.Label {
+                                text: page.darkThemeLabel
+                            }
                             ColorButton {
                                 id: pausedDark
                                 color: page.cfg_statusPausedDark
@@ -206,11 +226,16 @@ Kirigami.ScrollablePage {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    QQC2.Label { text: page.restartingLabel; font.bold: true }
+                    QQC2.Label {
+                        text: page.restartingLabel
+                        font.bold: true
+                    }
                     RowLayout {
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.lightThemeLabel }
+                            QQC2.Label {
+                                text: page.lightThemeLabel
+                            }
                             ColorButton {
                                 id: restartingLight
                                 color: page.cfg_statusRestartingLight
@@ -219,7 +244,9 @@ Kirigami.ScrollablePage {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.darkThemeLabel }
+                            QQC2.Label {
+                                text: page.darkThemeLabel
+                            }
                             ColorButton {
                                 id: restartingDark
                                 color: page.cfg_statusRestartingDark
@@ -231,11 +258,16 @@ Kirigami.ScrollablePage {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    QQC2.Label { text: page.failedLabel; font.bold: true }
+                    QQC2.Label {
+                        text: page.failedLabel
+                        font.bold: true
+                    }
                     RowLayout {
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.lightThemeLabel }
+                            QQC2.Label {
+                                text: page.lightThemeLabel
+                            }
                             ColorButton {
                                 id: failedLight
                                 color: page.cfg_statusFailedLight
@@ -244,7 +276,9 @@ Kirigami.ScrollablePage {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.darkThemeLabel }
+                            QQC2.Label {
+                                text: page.darkThemeLabel
+                            }
                             ColorButton {
                                 id: failedDark
                                 color: page.cfg_statusFailedDark
@@ -306,11 +340,16 @@ Kirigami.ScrollablePage {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    QQC2.Label { text: page.badLabel; font.bold: true }
+                    QQC2.Label {
+                        text: page.badLabel
+                        font.bold: true
+                    }
                     RowLayout {
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.lightThemeLabel }
+                            QQC2.Label {
+                                text: page.lightThemeLabel
+                            }
                             ColorButton {
                                 id: badLight
                                 color: page.cfg_logBadLight
@@ -319,7 +358,9 @@ Kirigami.ScrollablePage {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.darkThemeLabel }
+                            QQC2.Label {
+                                text: page.darkThemeLabel
+                            }
                             ColorButton {
                                 id: badDark
                                 color: page.cfg_logBadDark
@@ -331,11 +372,16 @@ Kirigami.ScrollablePage {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    QQC2.Label { text: page.warnLabel; font.bold: true }
+                    QQC2.Label {
+                        text: page.warnLabel
+                        font.bold: true
+                    }
                     RowLayout {
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.lightThemeLabel }
+                            QQC2.Label {
+                                text: page.lightThemeLabel
+                            }
                             ColorButton {
                                 id: warnLight
                                 color: page.cfg_logWarnLight
@@ -344,7 +390,9 @@ Kirigami.ScrollablePage {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.darkThemeLabel }
+                            QQC2.Label {
+                                text: page.darkThemeLabel
+                            }
                             ColorButton {
                                 id: warnDark
                                 color: page.cfg_logWarnDark
@@ -356,11 +404,16 @@ Kirigami.ScrollablePage {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    QQC2.Label { text: page.dimLabel; font.bold: true }
+                    QQC2.Label {
+                        text: page.dimLabel
+                        font.bold: true
+                    }
                     RowLayout {
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.lightThemeLabel }
+                            QQC2.Label {
+                                text: page.lightThemeLabel
+                            }
                             ColorButton {
                                 id: dimLight
                                 color: page.cfg_logDimLight
@@ -369,7 +422,9 @@ Kirigami.ScrollablePage {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.darkThemeLabel }
+                            QQC2.Label {
+                                text: page.darkThemeLabel
+                            }
                             ColorButton {
                                 id: dimDark
                                 color: page.cfg_logDimDark

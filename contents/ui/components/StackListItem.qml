@@ -11,7 +11,7 @@ Item {
     property var controller
     property var clipboard
     property var shellLauncher
-    signal clicked()
+    signal clicked
     width: ListView.view ? ListView.view.width : parent.width
     implicitHeight: content.implicitHeight + 12
 

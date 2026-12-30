@@ -34,12 +34,12 @@ Flickable {
             Layout.fillWidth: true
             active: true
             visible: active
-        
+
             sourceComponent: Component {
                 ColumnLayout {
                     width: parent.width
                     spacing: 8
-        
+
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: networkInfo.implicitHeight + 20
@@ -50,7 +50,7 @@ Flickable {
                             anchors.fill: parent
                             anchors.margins: 10
                             spacing: 6
-        
+
                             RowLayout {
                                 Layout.fillWidth: true
                                 Kirigami.Icon {
@@ -220,7 +220,7 @@ Flickable {
                             }
                         }
                     }
-        
+
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: attachedContent.implicitHeight + 20
@@ -361,5 +361,7 @@ Flickable {
         }
     }
 
-    QQC2.ScrollBar.vertical: DetailScrollBar { targetFlickable: networkRow }
+    QQC2.ScrollBar.vertical: DetailScrollBar {
+        targetFlickable: networkRow
+    }
 }

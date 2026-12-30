@@ -21,7 +21,7 @@ RowLayout {
     HoverHandler {
         id: metricHover
     }
-    
+
     QQC2.ToolTip.text: fullText
     QQC2.ToolTip.visible: tooltipEnabled && metricHover.hovered
 

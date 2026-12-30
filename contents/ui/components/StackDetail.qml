@@ -44,5 +44,7 @@ Flickable {
             }
         }
     }
-    QQC2.ScrollBar.vertical: DetailScrollBar { targetFlickable: stackRow }
+    QQC2.ScrollBar.vertical: DetailScrollBar {
+        targetFlickable: stackRow
+    }
 }

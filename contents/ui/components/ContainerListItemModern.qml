@@ -13,7 +13,7 @@ QQC2.Frame {
     property var shellLauncher
     required property var modelData
     property var controller
-    signal clicked()
+    signal clicked
 
     readonly property int containerNameFontSizeOffset: 0
     readonly property int imageNameFontSizeOffset: 3
@@ -30,8 +30,7 @@ QQC2.Frame {
     readonly property bool darkTheme: Kirigami.Theme.backgroundColor.hsvValue < 0.5
     readonly property bool shellSupported: {
         const server = controller.selectedServer;
-        return server && (server.connectionType === "socket" || server.connectionType === "ssh" ||
-                          (server.connectionType === "http" && String(server.url || "").toLowerCase().startsWith("http://")));
+        return server && (server.connectionType === "socket" || server.connectionType === "ssh" || (server.connectionType === "http" && String(server.url || "").toLowerCase().startsWith("http://")));
     }
     readonly property string statusText: ContainerData.statusText(modelData, {
         running: Shared.Strings.running,
@@ -46,12 +45,10 @@ QQC2.Frame {
     readonly property int imageFontSize: Math.max(minimumDetailFontSize, Kirigami.Theme.defaultFont.pointSize - imageNameFontSizeOffset)
     readonly property string containerIPText: ContainerData.containerIPs(modelData)
     readonly property var containerIPList: containerIPText ? containerIPText.split(", ") : []
-    readonly property string containerIPDisplay: containerIPList.length > 1
-        ? containerIPList[0] + " +" + (containerIPList.length - 1) : containerIPText
+    readonly property string containerIPDisplay: containerIPList.length > 1 ? containerIPList[0] + " +" + (containerIPList.length - 1) : containerIPText
     readonly property string networkNameText: ContainerData.networkNames(modelData).join(", ")
     readonly property var networkNameList: ContainerData.networkNames(modelData)
-    readonly property string networkNameDisplay: networkNameList.length > 1
-        ? networkNameList[0] + " +" + (networkNameList.length - 1) : networkNameText
+    readonly property string networkNameDisplay: networkNameList.length > 1 ? networkNameList[0] + " +" + (networkNameList.length - 1) : networkNameText
     readonly property var portMappings: ContainerData.summaryPortMappings(modelData)
     readonly property var mountMappings: ContainerData.summaryMounts(modelData)
 
@@ -137,19 +134,19 @@ QQC2.Frame {
                         text: ContainerData.shortId(modelData)
                         font.pixelSize: delegateRoot.detailFontPixelSize
                         font.underline: idHover.hovered
-        
+
                         HoverHandler {
                             id: idHover
                             cursorShape: Qt.PointingHandCursor
                         }
-        
+
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton
                             cursorShape: Qt.PointingHandCursor
                             onClicked: clipboard.content = ContainerData.shortId(modelData)
                         }
-                        
+
                         Accessible.role: Accessible.Link
                         Accessible.name: Shared.Strings.copyShortId
                         QQC2.ToolTip.text: Shared.Strings.copyShortId
@@ -162,19 +159,21 @@ QQC2.Frame {
                         font.pixelSize: delegateRoot.detailFontPixelSize
                         font.underline: mountsHover.hovered
                         visible: delegateRoot.mountMappings.length > 0
-        
+
                         HoverHandler {
                             id: mountsHover
                             cursorShape: Qt.PointingHandCursor
                         }
-        
+
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: clipboard.content = delegateRoot.mountMappings.map(function (mount) { return mount.copy; }).join("\n")
+                            onClicked: clipboard.content = delegateRoot.mountMappings.map(function (mount) {
+                                return mount.copy;
+                            }).join("\n")
                         }
-                        
+
                         Accessible.role: Accessible.Link
                         Accessible.name: Shared.Strings.copyVolumeMappings
                         QQC2.ToolTip.text: Shared.Strings.copyVolumeMappings
@@ -187,19 +186,19 @@ QQC2.Frame {
                         font.pixelSize: delegateRoot.detailFontPixelSize
                         font.underline: ipHover.hovered
                         visible: delegateRoot.containerIPText !== ""
-        
+
                         HoverHandler {
                             id: ipHover
                             cursorShape: Qt.PointingHandCursor
                         }
-        
+
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton
                             cursorShape: Qt.PointingHandCursor
                             onClicked: clipboard.content = delegateRoot.containerIPText
                         }
-                        
+
                         Accessible.role: Accessible.Link
                         Accessible.name: delegateRoot.containerIPText
                         QQC2.ToolTip.text: delegateRoot.containerIPText
@@ -212,19 +211,19 @@ QQC2.Frame {
                         font.pixelSize: delegateRoot.detailFontPixelSize
                         font.underline: networkHover.hovered
                         visible: delegateRoot.networkNameText !== ""
-        
+
                         HoverHandler {
                             id: networkHover
                             cursorShape: Qt.PointingHandCursor
                         }
-        
+
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton
                             cursorShape: Qt.PointingHandCursor
                             onClicked: clipboard.content = delegateRoot.networkNameText
                         }
-                        
+
                         Accessible.role: Accessible.Link
                         Accessible.name: delegateRoot.networkNameText
                         QQC2.ToolTip.text: delegateRoot.networkNameText
@@ -266,8 +265,7 @@ QQC2.Frame {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: metadataRow.bottom
-                height: Math.max(imageLabel.implicitHeight + delegateRoot.rowSpacing,
-                                 resourceMetrics.implicitHeight)
+                height: Math.max(imageLabel.implicitHeight + delegateRoot.rowSpacing, resourceMetrics.implicitHeight)
 
                 PlasmaComponents.Label {
                     id: imageLabel

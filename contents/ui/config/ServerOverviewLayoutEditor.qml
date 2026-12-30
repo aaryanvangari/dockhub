@@ -11,20 +11,62 @@ ColumnLayout {
     signal layoutEdited(string json)
 
     readonly property var metrics: [
-        { key: "os", label: i18n("OS") },
-        { key: "kernel", label: i18n("Kernel") },
-        { key: "cores", label: i18n("Cores") },
-        { key: "totalMemory", label: i18n("Total Memory") },
-        { key: "containers", label: i18n("Containers") },
-        { key: "nodes", label: i18n("Nodes") },
-        { key: "arch", label: i18n("Arch") },
-        { key: "images", label: i18n("Images") },
-        { key: "volumes", label: i18n("Volumes") },
-        { key: "rootDir", label: i18n("Root Dir") },
-        { key: "socket", label: i18n("Socket") },
-        { key: "server", label: i18n("Server") },
-        { key: "api", label: i18n("API") },
-        { key: "minApi", label: i18n("Min API") }
+        {
+            key: "os",
+            label: i18n("OS")
+        },
+        {
+            key: "kernel",
+            label: i18n("Kernel")
+        },
+        {
+            key: "cores",
+            label: i18n("Cores")
+        },
+        {
+            key: "totalMemory",
+            label: i18n("Total Memory")
+        },
+        {
+            key: "containers",
+            label: i18n("Containers")
+        },
+        {
+            key: "nodes",
+            label: i18n("Nodes")
+        },
+        {
+            key: "arch",
+            label: i18n("Arch")
+        },
+        {
+            key: "images",
+            label: i18n("Images")
+        },
+        {
+            key: "volumes",
+            label: i18n("Volumes")
+        },
+        {
+            key: "rootDir",
+            label: i18n("Root Dir")
+        },
+        {
+            key: "socket",
+            label: i18n("Socket")
+        },
+        {
+            key: "server",
+            label: i18n("Server")
+        },
+        {
+            key: "api",
+            label: i18n("API")
+        },
+        {
+            key: "minApi",
+            label: i18n("Min API")
+        }
     ]
     readonly property string availableTitle: i18n("Available labels")
     readonly property string columnTitle: i18n("Column %1")

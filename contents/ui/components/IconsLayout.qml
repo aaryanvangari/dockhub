@@ -71,10 +71,7 @@ ColumnLayout {
 
         Components.ServerIconMetric {
             iconName: IconNames.container
-            fullText: Shared.Strings.valueLabel(
-                Shared.Strings.containersLabel,
-                root.modelData.running + "/" + root.modelData.containers
-            )
+            fullText: Shared.Strings.valueLabel(Shared.Strings.containersLabel, root.modelData.running + "/" + root.modelData.containers)
             metricText: root.modelData.running + "/" + root.modelData.containers
             tooltipEnabled: true
         }
@@ -105,67 +102,43 @@ ColumnLayout {
 
                 Components.ServerMetric {
                     iconName: IconNames.operatingSystem
-                    metricText: Shared.Strings.valueLabel(
-                        Shared.Strings.operatingSystem,
-                        root.modelData.operatingSystem
-                    )
+                    metricText: Shared.Strings.valueLabel(Shared.Strings.operatingSystem, root.modelData.operatingSystem)
                 }
 
                 Components.ServerMetric {
                     iconName: IconNames.kernelVersion
-                    metricText: Shared.Strings.valueLabel(
-                        Shared.Strings.kernelVersion,
-                        root.modelData.kernelVersion
-                    )
+                    metricText: Shared.Strings.valueLabel(Shared.Strings.kernelVersion, root.modelData.kernelVersion)
                 }
 
                 Components.ServerMetric {
                     iconName: IconNames.driver
-                    metricText: Shared.Strings.valueLabel(
-                        Shared.Strings.driver,
-                        root.modelData.driver
-                    )
+                    metricText: Shared.Strings.valueLabel(Shared.Strings.driver, root.modelData.driver)
                 }
 
                 Components.ServerMetric {
                     iconName: IconNames.logDriver
-                    metricText: Shared.Strings.valueLabel(
-                        Shared.Strings.logDriver,
-                        root.modelData.logDriver
-                    )
+                    metricText: Shared.Strings.valueLabel(Shared.Strings.logDriver, root.modelData.logDriver)
                 }
 
                 Components.ServerMetric {
                     iconName: IconNames.dockerRootDir
-                    metricText: Shared.Strings.valueLabel(
-                        Shared.Strings.dockerRootDir,
-                        root.modelData.dockerRootDir
-                    )
+                    metricText: Shared.Strings.valueLabel(Shared.Strings.dockerRootDir, root.modelData.dockerRootDir)
                     tooltipEnabled: true
                 }
 
                 Components.ServerMetric {
                     iconName: IconNames.serverVersion
-                    metricText: Shared.Strings.valueLabel(
-                        Shared.Strings.serverVersion,
-                        root.modelData.serverVersion
-                    )
+                    metricText: Shared.Strings.valueLabel(Shared.Strings.serverVersion, root.modelData.serverVersion)
                 }
 
                 Components.ServerMetric {
                     iconName: IconNames.apiVersion
-                    metricText: Shared.Strings.valueLabel(
-                        Shared.Strings.apiVersion,
-                        root.modelData.apiVersion
-                    )
+                    metricText: Shared.Strings.valueLabel(Shared.Strings.apiVersion, root.modelData.apiVersion)
                 }
 
                 Components.ServerMetric {
                     iconName: IconNames.minApiVersion
-                    metricText: Shared.Strings.valueLabel(
-                        Shared.Strings.minApiVersion,
-                        root.modelData.minApiVersion
-                    )
+                    metricText: Shared.Strings.valueLabel(Shared.Strings.minApiVersion, root.modelData.minApiVersion)
                 }
             }
         }
