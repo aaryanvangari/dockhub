@@ -12,12 +12,9 @@
 // Internal tunnel state
 // -----------------------------------------------------------------------------
 
-class SshTunnelState : public QObject
-{
-public:
-    explicit SshTunnelState(QObject *parent = nullptr)
-        : QObject(parent)
-    {
+class SshTunnelState : public QObject {
+  public:
+    explicit SshTunnelState(QObject* parent = nullptr) : QObject(parent) {
         process = new QProcess(this);
         readinessTimer = new QTimer(this);
         timeoutTimer = new QTimer(this);
@@ -35,26 +32,22 @@ public:
     bool ready = false;
     bool probeInProgress = false;
 
-    QProcess *process = nullptr;
-    QTimer *readinessTimer = nullptr;
-    QTimer *timeoutTimer = nullptr;
+    QProcess* process = nullptr;
+    QTimer* readinessTimer = nullptr;
+    QTimer* timeoutTimer = nullptr;
 };
 
 // -----------------------------------------------------------------------------
 // SshTunnelManager
 // -----------------------------------------------------------------------------
 
-SshTunnelManager::SshTunnelManager(QObject *parent)
-    : QObject(parent)
-{
-}
+SshTunnelManager::SshTunnelManager(QObject* parent) : QObject(parent) {}
 
-SshTunnelManager::~SshTunnelManager()
-{
+SshTunnelManager::~SshTunnelManager() {
     const auto states = m_tunnels.values();
     m_tunnels.clear();
 
-    for (auto *state : states) {
+    for (auto* state : states) {
         state->readinessTimer->stop();
         state->timeoutTimer->stop();
 
@@ -75,14 +68,9 @@ SshTunnelManager::~SshTunnelManager()
 // Start tunnel
 // -----------------------------------------------------------------------------
 
-bool SshTunnelManager::startTunnel(
-    const QString &serverId,
-    const QString &sshHost,
-    int sshPort,
-    const QString &sshUser,
-    const QString &identityFile,
-    const QString &remoteSocketPath)
-{
+bool SshTunnelManager::startTunnel(const QString& serverId, const QString& sshHost, int sshPort,
+                                   const QString& sshUser, const QString& identityFile,
+                                   const QString& remoteSocketPath) {
     if (serverId.trimmed().isEmpty()) {
         emit tunnelFailed(serverId, QStringLiteral("Server ID is empty."));
         return false;
@@ -99,10 +87,7 @@ bool SshTunnelManager::startTunnel(
     }
 
     if (remoteSocketPath.trimmed().isEmpty()) {
-        emit tunnelFailed(
-            serverId,
-            QStringLiteral("Remote Docker socket path is empty.")
-        );
+        emit tunnelFailed(serverId, QStringLiteral("Remote Docker socket path is empty."));
         return false;
     }
 
@@ -113,10 +98,7 @@ bool SshTunnelManager::startTunnel(
     QTcpServer portReservation;
 
     if (!portReservation.listen(QHostAddress::LocalHost, 0)) {
-        emit tunnelFailed(
-            serverId,
-            QStringLiteral("Unable to allocate a local port.")
-        );
+        emit tunnelFailed(serverId, QStringLiteral("Unable to allocate a local port."));
         return false;
     }
 
@@ -126,12 +108,11 @@ bool SshTunnelManager::startTunnel(
     // OpenSSH will bind this port when it starts.
     portReservation.close();
 
-    auto *state = new SshTunnelState(this);
+    auto* state = new SshTunnelState(this);
 
     state->serverId = serverId;
     state->localPort = localPort;
-    state->localUrl = QStringLiteral("http://127.0.0.1:%1")
-                          .arg(localPort);
+    state->localUrl = QStringLiteral("http://127.0.0.1:%1").arg(localPort);
 
     m_tunnels.insert(serverId, state);
 
@@ -166,9 +147,7 @@ bool SshTunnelManager::startTunnel(
 
     // Bind exclusively to localhost.
     arguments << QStringLiteral("-L");
-    arguments << QStringLiteral("127.0.0.1:%1:%2")
-                      .arg(localPort)
-                      .arg(remoteSocketPath);
+    arguments << QStringLiteral("127.0.0.1:%1:%2").arg(localPort).arg(remoteSocketPath);
 
     // Optional identity file.
     if (!identityFile.trimmed().isEmpty()) {
@@ -177,9 +156,7 @@ bool SshTunnelManager::startTunnel(
         if (expandedIdentity == QStringLiteral("~")) {
             expandedIdentity = QDir::homePath();
         } else if (expandedIdentity.startsWith(QStringLiteral("~/"))) {
-            expandedIdentity = QDir::home().filePath(
-                expandedIdentity.mid(2)
-            );
+            expandedIdentity = QDir::home().filePath(expandedIdentity.mid(2));
         }
 
         arguments << QStringLiteral("-i");
@@ -199,171 +176,108 @@ bool SshTunnelManager::startTunnel(
     // Process output.
     // -------------------------------------------------------------------------
 
-    connect(
-        state->process,
-        &QProcess::readyReadStandardError,
-        this,
-        [this, state]() {
-            const QString output = QString::fromLocal8Bit(
-                state->process->readAllStandardError()
-            );
+    connect(state->process, &QProcess::readyReadStandardError, this, [this, state]() {
+        const QString output = QString::fromLocal8Bit(state->process->readAllStandardError());
 
-            state->errorOutput += output;
+        state->errorOutput += output;
 
-            emit tunnelOutput(state->serverId, output);
-        }
-    );
+        emit tunnelOutput(state->serverId, output);
+    });
 
-    connect(
-        state->process,
-        &QProcess::readyReadStandardOutput,
-        this,
-        [this, state]() {
-            const QString output = QString::fromLocal8Bit(
-                state->process->readAllStandardOutput()
-            );
+    connect(state->process, &QProcess::readyReadStandardOutput, this, [this, state]() {
+        const QString output = QString::fromLocal8Bit(state->process->readAllStandardOutput());
 
-            emit tunnelOutput(state->serverId, output);
-        }
-    );
+        emit tunnelOutput(state->serverId, output);
+    });
 
     // -------------------------------------------------------------------------
     // SSH process started.
     // -------------------------------------------------------------------------
 
-    connect(
-        state->process,
-        &QProcess::started,
-        this,
-        [this, state]() {
-            state->readinessTimer->start();
-            state->timeoutTimer->start(10000);
-        }
-    );
+    connect(state->process, &QProcess::started, this, [this, state]() {
+        state->readinessTimer->start();
+        state->timeoutTimer->start(10000);
+    });
 
     // -------------------------------------------------------------------------
     // Check whether the local forwarding listener is ready.
     // -------------------------------------------------------------------------
 
-    connect(
-        state->readinessTimer,
-        &QTimer::timeout,
-        this,
-        [this, state]() {
-            if (state->ready || state->probeInProgress)
+    connect(state->readinessTimer, &QTimer::timeout, this, [this, state]() {
+        if (state->ready || state->probeInProgress)
+            return;
+
+        state->probeInProgress = true;
+
+        auto* probe = new QTcpSocket(state);
+
+        connect(probe, &QTcpSocket::connected, this, [this, state, probe]() {
+            probe->disconnect(this);
+            probe->deleteLater();
+
+            state->probeInProgress = false;
+
+            if (!m_tunnels.contains(state->serverId))
                 return;
 
-            state->probeInProgress = true;
+            state->ready = true;
 
-            auto *probe = new QTcpSocket(state);
+            state->readinessTimer->stop();
+            state->timeoutTimer->stop();
 
-            connect(
-                probe,
-                &QTcpSocket::connected,
-                this,
-                [this, state, probe]() {
-                    probe->disconnect(this);
-                    probe->deleteLater();
+            emit tunnelStarted(state->serverId, state->localUrl);
+        });
 
-                    state->probeInProgress = false;
-
-                    if (!m_tunnels.contains(state->serverId))
-                        return;
-
-                    state->ready = true;
-
-                    state->readinessTimer->stop();
-                    state->timeoutTimer->stop();
-
-                    emit tunnelStarted(
-                        state->serverId,
-                        state->localUrl
-                    );
-                }
-            );
-
-            connect(
-                probe,
-                &QTcpSocket::errorOccurred,
-                this,
+        connect(probe, &QTcpSocket::errorOccurred, this,
                 [this, state, probe](QAbstractSocket::SocketError) {
                     probe->disconnect(this);
                     probe->deleteLater();
-            
-                    state->probeInProgress = false;
-                }
-            );
 
-            probe->connectToHost(
-                QHostAddress::LocalHost,
-                state->localPort
-            );
-        }
-    );
+                    state->probeInProgress = false;
+                });
+
+        probe->connectToHost(QHostAddress::LocalHost, state->localPort);
+    });
 
     // -------------------------------------------------------------------------
     // Startup timeout.
     // -------------------------------------------------------------------------
 
-    connect(
-        state->timeoutTimer,
-        &QTimer::timeout,
-        this,
-        [this, state]() {
-            QString error = QStringLiteral(
-                "SSH tunnel did not become ready within 10 seconds."
-            );
+    connect(state->timeoutTimer, &QTimer::timeout, this, [this, state]() {
+        QString error = QStringLiteral("SSH tunnel did not become ready within 10 seconds.");
 
-            if (!state->errorOutput.trimmed().isEmpty()) {
-                error += QStringLiteral("\n");
-                error += state->errorOutput.trimmed();
-            }
-
-            handleTunnelFailure(state, error);
+        if (!state->errorOutput.trimmed().isEmpty()) {
+            error += QStringLiteral("\n");
+            error += state->errorOutput.trimmed();
         }
-    );
+
+        handleTunnelFailure(state, error);
+    });
 
     // -------------------------------------------------------------------------
     // Process errors.
     // -------------------------------------------------------------------------
 
-    connect(
-        state->process,
-        &QProcess::errorOccurred,
-        this,
-        [this, state](QProcess::ProcessError error) {
-            if (error == QProcess::FailedToStart) {
-                handleTunnelFailure(
-                    state,
-                    QStringLiteral(
-                        "Unable to start OpenSSH. "
-                        "Check that the ssh executable is installed."
-                    )
-                );
-            }
-        }
-    );
+    connect(state->process, &QProcess::errorOccurred, this,
+            [this, state](QProcess::ProcessError error) {
+                if (error == QProcess::FailedToStart) {
+                    handleTunnelFailure(
+                        state, QStringLiteral("Unable to start OpenSSH. "
+                                              "Check that the ssh executable is installed."));
+                }
+            });
 
     // -------------------------------------------------------------------------
     // Process termination.
     // -------------------------------------------------------------------------
 
-    connect(
-        state->process,
-        qOverload<int, QProcess::ExitStatus>(
-            &QProcess::finished
-        ),
-        this,
-        [this, state](int exitCode, QProcess::ExitStatus exitStatus) {
-            handleProcessFinished(state, exitCode, exitStatus);
-        }
-    );
+    connect(state->process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
+            [this, state](int exitCode, QProcess::ExitStatus exitStatus) {
+                handleProcessFinished(state, exitCode, exitStatus);
+            });
 
     // Start OpenSSH.
-    state->process->start(
-        QStringLiteral("ssh"),
-        arguments
-    );
+    state->process->start(QStringLiteral("ssh"), arguments);
 
     return true;
 }
@@ -372,10 +286,7 @@ bool SshTunnelManager::startTunnel(
 // Handle startup failure
 // -----------------------------------------------------------------------------
 
-void SshTunnelManager::handleTunnelFailure(
-    SshTunnelState *state,
-    const QString &error)
-{
+void SshTunnelManager::handleTunnelFailure(SshTunnelState* state, const QString& error) {
     if (!state)
         return;
 
@@ -395,7 +306,7 @@ void SshTunnelManager::handleTunnelFailure(
     if (state->process->state() != QProcess::NotRunning) {
         state->process->terminate();
 
-        QProcess *process = state->process;
+        QProcess* process = state->process;
 
         QTimer::singleShot(1500, state, [process]() {
             if (process->state() != QProcess::NotRunning)
@@ -410,11 +321,8 @@ void SshTunnelManager::handleTunnelFailure(
 // Handle SSH process termination
 // -----------------------------------------------------------------------------
 
-void SshTunnelManager::handleProcessFinished(
-    SshTunnelState *state,
-    int exitCode,
-    QProcess::ExitStatus exitStatus)
-{
+void SshTunnelManager::handleProcessFinished(SshTunnelState* state, int exitCode,
+                                             QProcess::ExitStatus exitStatus) {
     if (!state)
         return;
 
@@ -435,8 +343,7 @@ void SshTunnelManager::handleProcessFinished(
     if (exitStatus == QProcess::CrashExit) {
         error = QStringLiteral("SSH process crashed.");
     } else {
-        error = QStringLiteral("SSH process exited with code %1.")
-                    .arg(exitCode);
+        error = QStringLiteral("SSH process exited with code %1.").arg(exitCode);
     }
 
     if (!state->errorOutput.trimmed().isEmpty()) {
@@ -453,9 +360,8 @@ void SshTunnelManager::handleProcessFinished(
 // Stop one tunnel
 // -----------------------------------------------------------------------------
 
-void SshTunnelManager::stopTunnel(const QString &serverId)
-{
-    auto *state = m_tunnels.take(serverId);
+void SshTunnelManager::stopTunnel(const QString& serverId) {
+    auto* state = m_tunnels.take(serverId);
 
     if (!state)
         return;
@@ -466,7 +372,7 @@ void SshTunnelManager::stopTunnel(const QString &serverId)
     emit tunnelStopped(serverId);
 
     if (state->process->state() != QProcess::NotRunning) {
-        QProcess *process = state->process;
+        QProcess* process = state->process;
 
         process->terminate();
 
@@ -484,11 +390,10 @@ void SshTunnelManager::stopTunnel(const QString &serverId)
 // Stop all tunnels
 // -----------------------------------------------------------------------------
 
-void SshTunnelManager::stopAllTunnels()
-{
+void SshTunnelManager::stopAllTunnels() {
     const QStringList serverIds = m_tunnels.keys();
 
-    for (const QString &serverId : serverIds)
+    for (const QString& serverId : serverIds)
         stopTunnel(serverId);
 }
 
@@ -496,9 +401,8 @@ void SshTunnelManager::stopAllTunnels()
 // Get tunnel URL
 // -----------------------------------------------------------------------------
 
-QString SshTunnelManager::tunnelUrl(const QString &serverId) const
-{
-    const auto *state = m_tunnels.value(serverId);
+QString SshTunnelManager::tunnelUrl(const QString& serverId) const {
+    const auto* state = m_tunnels.value(serverId);
 
     if (!state || !state->ready)
         return {};
@@ -510,9 +414,8 @@ QString SshTunnelManager::tunnelUrl(const QString &serverId) const
 // Check tunnel state
 // -----------------------------------------------------------------------------
 
-bool SshTunnelManager::isTunnelActive(const QString &serverId) const
-{
-    const auto *state = m_tunnels.value(serverId);
+bool SshTunnelManager::isTunnelActive(const QString& serverId) const {
+    const auto* state = m_tunnels.value(serverId);
 
     return state && state->ready;
 }
