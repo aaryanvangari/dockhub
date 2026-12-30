@@ -47,6 +47,37 @@ without understanding their existing design.
 6. Keep C++ and QML responsibilities separated.
 7. Avoid unrelated refactoring.
 
+## Code Modification Rules
+
+- Preserve the existing formatting and coding style of each file.
+- Do not reformat entire files when implementing features or fixing bugs.
+- Do not perform unrelated formatting, linting, cleanup, or refactoring.
+- Only modify files necessary to implement the requested change.
+- Do not modify unrelated code simply to satisfy stylistic preferences.
+- Do not reorder imports, properties, functions, or declarations unless
+  required by the requested change.
+- Do not introduce formatting-only changes.
+
+## Formatting
+
+- Follow the repository's .editorconfig.
+- Follow .clang-format for C++.
+- Follow .qmlformat.ini for QML.
+- Follow eslint.config.js for JavaScript.
+- Follow .qmllint.ini for QML linting.
+
+- Never execute formatters with automatic write/in-place options unless
+  explicitly requested.
+- Never run formatters against the entire repository unless explicitly
+  requested.
+
+## Linting
+
+- Linting must be non-destructive.
+- Report lint warnings and errors without automatically fixing them.
+- Only address lint issues directly related to the requested changes.
+- Do not fix pre-existing lint issues unless explicitly requested.
+
 ## Docker Connections
 
 DockHub supports multiple Docker servers.
