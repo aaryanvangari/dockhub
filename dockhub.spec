@@ -1,5 +1,5 @@
 Name:           dockhub
-Version:        4.4.0
+Version:        4.5.0
 Release:        1%{?dist}
 Summary:        KDE Plasma applet for managing multiple Docker servers
 
@@ -57,6 +57,15 @@ install -D -m 644 LICENSE \
 %{_libdir}/qt6/qml/OpenSquares/DockHub/
 
 %changelog
+* Wed Dec 30 2026 Aaryan Vangari <aaryanvangari@gmail.com> - 4.5.0-1
+- Handle ANSI escape sequences in logs
+- Export compile commands
+- Add AI agent development guidelines
+- Standardize project development conventions
+- Fix linting issue in ARCHITECTURE.md
+- Formatted c++ code
+- Formatting code as per qmlformat
+
 * Tue Dec 29 2026 Aaryan Vangari <aaryanvangari@gmail.com> - 4.4.0-1
 - Moved logs colors to settings page
 - colorize log output

@@ -1,5 +1,29 @@
 # Changelog
 
+## [v4.5.0-1](https://github.com/aaryanvangari/dockhub/compare/v4.4.0-1...v4.5.0-1) (2026-12-30)
+
+### ✨ Features
+
+* Handle ANSI escape sequences in logs ([18c84ce](https://github.com/aaryanvangari/dockhub/commit/18c84ce447799f1b096263593cec477226f50ccd)).
+
+### 🔨 Refactoring
+
+* Fix linting issue in ARCHITECTURE.md ([21d88c4](https://github.com/aaryanvangari/dockhub/commit/21d88c4012822add7268fbda3af85cb28dbf9b1e)).
+* Formatted c++ code ([33c33d2](https://github.com/aaryanvangari/dockhub/commit/33c33d2b02df7be200cd984724d0e81632c639d8)).
+* Formatting code as per qmlformat ([765ad6a](https://github.com/aaryanvangari/dockhub/commit/765ad6a0e6b0cc97ef5454726ed65c86f9dd3d45)).
+
+### 📝 Documentation
+
+* Add AI agent development guidelines ([dfdf699](https://github.com/aaryanvangari/dockhub/commit/dfdf699c015fb5ff2d14448dafe9039b51d3d31b)).
+
+### 📦 Build
+
+* Export compile commands ([a0d3add](https://github.com/aaryanvangari/dockhub/commit/a0d3add76e646bde1b6530435df4ea47bc97930a)).
+
+### 🔧 Maintenance
+
+* Standardize project development conventions ([78022c3](https://github.com/aaryanvangari/dockhub/commit/78022c3919cb50d52163f5fb9be1fd322cd21e9b)).
+
 ## [v4.4.0-1](https://github.com/aaryanvangari/dockhub/compare/v4.3.0-1...v4.4.0-1) (2026-12-29)
 
 ### ✨ Features

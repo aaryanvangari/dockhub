@@ -1,3 +1,15 @@
+dockhub (4.5.0-1) unstable; urgency=medium
+
+  * Handle ANSI escape sequences in logs
+  * Fix linting issue in ARCHITECTURE.md
+  * Formatted c++ code
+  * Formatting code as per qmlformat
+  * Add AI agent development guidelines
+  * Export compile commands
+  * Standardize project development conventions
+
+ -- Aaryan Vangari <aaryanvangari@gmail.com>  Wed, 30 Dec 2026 23:32:02 +0530
+
 dockhub (4.4.0-1) unstable; urgency=medium
 
   * Moved logs colors to settings page
